@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Mishki.kz • Учёт (Черновик без сервера)</title>
+  <style>
+    :root{
+      --bg1:#0b0f14;
+      --bg2:#0f1722;
+      --card:rgba(255,255,255,.07);
+      --card2:rgba(255,255,255,.10);
+      --stroke:rgba(255,255,255,.14);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.68);
+      --muted2:rgba(255,255,255,.52);
+      --gold:#c9a45b;
+      --red:#ff4d4d;
+      --green:#3cff8a;
+      --shadow: 0 16px 40px rgba(0,0,0,.45);
+      --r:22px;
+      --r2:16px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(201,164,91,.20), transparent 55%),
+        radial-gradient(900px 600px at 85% 35%, rgba(60,255,138,.10), transparent 55%),
+        radial-gradient(900px 650px at 30% 90%, rgba(255,77,77,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .app{
+      width: min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+
+    @media (min-width: 980px){
+      .app{ grid-template-columns: 430px 1fr; align-items:start; }
+    }
+
+    .card{
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(700px 180px at 20% 0%, rgba(201,164,91,.25), transparent 60%);
+      pointer-events:none;
+      opacity:.55;
+    }
+
+    .card > *{position:relative}
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 6px 2px 12px;
+    }
+
+    .brand{
+      display:flex; flex-direction:column; gap:3px;
+    }
+    .brand .title{
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: 18px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .pill{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color:var(--muted);
+    }
+    .brand .sub{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .row{display:flex; gap:10px; align-items:center}
+    .col{display:flex; flex-direction:column; gap:10px}
+    .sp{justify-content:space-between}
+
+    .btn{
+      border:none;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      user-select:none;
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn:hover{ background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.24); }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(201,164,91,.35), rgba(201,164,91,.15));
+      border-color: rgba(201,164,91,.45);
+    }
+    .btn.danger{
+      background: linear-gradient(180deg, rgba(255,77,77,.30), rgba(255,77,77,.14));
+      border-color: rgba(255,77,77,.40);
+    }
+    .btn.good{
+      background: linear-gradient(180deg, rgba(60,255,138,.22), rgba(60,255,138,.10));
+      border-color: rgba(60,255,138,.30);
+    }
+    .btn.small{ padding: 10px 12px; border-radius: 12px; font-weight:700; font-size:13px; }
+    .btn.ghost{ background: transparent; box-shadow:none; }
+    .btn.w100{ width:100%; }
+
+    .field{
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .label{
+      font-size:13px; color:var(--muted);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .hint{font-size:12px; color:var(--muted2)}
+    input, select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.18);
+      color: var(--text);
+      outline:none;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    textarea{ min-height: 92px; resize: vertical; }
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(201,164,91,.55);
+      background: rgba(0,0,0,.28);
+    }
+
+    .tabs{
+      display:flex; gap:8px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 6px;
+      border-radius: 16px;
+      overflow:auto;
+    }
+    .tab{
+      flex:1;
+      white-space:nowrap;
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .tab.active{
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      border-color: rgba(255,255,255,.16);
+    }
+
+    .hr{
+      height:1px;
+      background: rgba(255,255,255,.12);
+      margin: 12px 0;
+    }
+
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+    @media (max-width: 520px){ .grid2{ grid-template-columns: 1fr; } }
+
+    .list{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .item{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 12px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .item .head{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .name{
+      font-weight: 900;
+      letter-spacing:.2px;
+      font-size: 15px;
+    }
+    .meta{
+      font-size: 12px; color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .qty{
+      display:flex; align-items:center; gap:10px;
+      justify-content:space-between;
+    }
+    .qty .box{
+      flex:1;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+    }
+    .qty .n{
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: .4px;
+    }
+    .qty .mini{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top:2px;
+    }
+
+    .chiprow{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      cursor:pointer;
+      font-weight: 800;
+      font-size: 12px;
+      user-select:none;
+    }
+    .chip.active{
+      color: var(--text);
+      border-color: rgba(201,164,91,.50);
+      background: rgba(201,164,91,.18);
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: rgba(0,0,0,.55);
+      border:1px solid rgba(255,255,255,.16);
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 9999;
+      max-width: min(680px, calc(100% - 18px));
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .suggest{
+      position: relative;
+    }
+    .dropdown{
+      position:absolute;
+      top: calc(100% + 8px);
+      left:0;
+      right:0;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(15,23,34,.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      z-index: 10;
+    }
+    .dropitem{
+      padding: 10px 12px;
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .dropitem:first-child{border-top:none}
+    .dropitem:hover{ background: rgba(255,255,255,.07); }
+    .dropname{font-weight:900}
+    .dropmeta{font-size:12px;color:var(--muted)}
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .dangerNote{
+      border:1px solid rgba(255,77,77,.35);
+      background: rgba(255,77,77,.10);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .okNote{
+      border:1px solid rgba(60,255,138,.28);
+      background: rgba(60,255,138,.08);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .footerActions{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .footerActions .btn{ flex:1; min-width: 180px; }
+
+    .hide{display:none !important;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app">
+
+    <!-- LEFT: Auth + User -->
+    <section class="card" id="cardAuth">
+      <div class="topbar">
+        <div class="brand">
+          <div class="title">Mishki • Учёт <span class="pill" id="envPill">Local draft</span></div>
+          <div class="sub">Черновик без сервера. Данные хранятся <b>только в этом браузере</b> (localStorage).</div>
+        </div>
+      </div>
+
+      <div id="firstSetup" class="col hide">
+        <div class="dangerNote">
+          <b>Первый запуск.</b> Создай руководителя. <br>
+          ⚠️ Не используй реальные пароли, если будешь публиковать сайт в интернет.
+        </div>
+
+        <div class="field">
+          <div class="label">Логин руководителя</div>
+          <input id="setupAdminLogin" placeholder="@olzhassuperseller" autocomplete="off" />
+          <div class="hint">Можно с @ или без — мы сохраним как есть.</div>
+        </div>
+        <div class="field">
+          <div class="label">Пароль руководителя</div>
+          <input id="setupAdminPass" placeholder="Придумай пароль" type="password" autocomplete="new-password" />
+        </div>
+        <button class="btn primary w100" id="btnCreateAdmin">Создать руководителя</button>
+
+        <div class="hr"></div>
+        <div class="hint">
+          После создания войди и добавь сотрудников. <br>
+          Позже можно будет перенести на сервер (Supabase) для реальной защитыыы.
+        </div>
+      </div>
+
+      <div id="loginBox" class="col">
+        <div class="tabs" role="tablist" aria-label="Login tabs">
+          <button class="tab active" id="tabLoginLP">Логин + пароль</button>
+          <button class="tab" id="tabLoginPhone">По номеру</button>
+        </div>
+
+        <div id="panelLP" class="col">
+          <div class="field">
+            <div class="label">Логин</div>
+            <input id="inpLogin" placeholder="@логин" autocomplete="username" />
+          </div>
+          <div class="field">
+            <div class="label">Пароль</div>
+            <input id="inpPass" type="password" placeholder="Пароль" autocomplete="current-password" />
+          </div>
+          <button class="btn primary w100" id="btnLogin">Войти</button>
+        </div>
+
+        <div id="panelPhone" class="col hide">
+          <div class="field">
+            <div class="label">Номер телефона</div>
+            <input id="inpPhone" inputmode="numeric" placeholder="7700..." />
+            <div class="hint">Если номер есть в базе — откроется установка логина/пароля (1 раз).</div>
+          </div>
+          <button class="btn primary w100" id="btnPhoneNext">Продолжить</button>
+
+          <div id="phoneEnroll" class="col hide">
+            <div class="okNote">
+              Номер найден ✅ Теперь сотрудник может задать логин/пароль.
+            </div>
+            <div class="field">
+              <div class="label">Новый логин</div>
+              <input id="enrollLogin" placeholder="@username" autocomplete="off" />
+            </div>
+            <div class="field">
+              <div class="label">Новый пароль</div>
+              <input id="enrollPass" type="password" placeholder="Пароль" autocomplete="new-password" />
+            </div>
+            <button class="btn good w100" id="btnEnrollSave">Сохранить и войти</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div id="whoami" class="hint">Не авторизован.</div>
+
+        <div class="row sp">
+          <button class="btn small ghost" id="btnExport">Экспорт JSON</button>
+          <button class="btn small danger" id="btnReset">Сбросить локальные данные</button>
+        </div>
+
+        <div class="hint">
+          Экспорт нужен, чтобы перенести базу на сервер позже. <br>
+          Сброс удалит товары/пользователей/историю в этом браузере.
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Main area -->
+    <section class="card" id="cardMain">
+      <div class="topbar">
+        <div class="brand">
+          <div class="title" id="mainTitle">Панель</div>
+          <div class="sub" id="mainSub">Войди, чтобы начать.</div>
+        </div>
+        <div class="row">
+          <button class="btn small" id="btnLogout">Выйти</button>
+        </div>
+      </div>
+
+      <div id="locked" class="col">
+        <div class="dangerNote">
+          Вход обязателен. Если это первый запуск — создай руководителя слева.
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="adminPanel" class="col hide">
+        <div class="tabs">
+          <button class="tab active" data-admin-tab="products">Товары</button>
+          <button class="tab" data-admin-tab="users">Пользователи</button>
+          <button class="tab" data-admin-tab="history">История</button>
+          <button class="tab" data-admin-tab="settings">Настройки</button>
+        </div>
+
+        <!-- Products -->
+        <div id="adminTabProducts" class="col">
+          <div class="row sp">
+            <div class="hint">Создавай товары, единицы измерения, цвета, лимиты количества.</div>
+            <button class="btn small good" id="btnAddProduct">+ Добавить товар</button>
+          </div>
+          <div id="productList" class="list"></div>
+        </div>
+
+        <!-- Users -->
+        <div id="adminTabUsers" class="col hide">
+          <div class="row sp">
+            <div class="hint">Добавляй сотрудников по логину/паролю или по телефону (для первичной регистрации).</div>
+            <button class="btn small good" id="btnAddUser">+ Добавить</button>
+          </div>
+          <div id="userList" class="list"></div>
+        </div>
+
+        <!-- History -->
+        <div id="adminTabHistory" class="col hide">
+          <div class="grid2">
+            <div class="field">
+              <div class="label">Фильтр по сотруднику</div>
+              <select id="histUserFilter"></select>
+            </div>
+            <div class="field">
+              <div class="label">Фильтр по типу</div>
+              <select id="histTypeFilter">
+                <option value="all">Все</option>
+                <option value="in">Приход</option>
+                <option value="out">Расход</option>
+              </select>
+            </div>
+          </div>
+          <div id="histList" class="list"></div>
+          <div class="row sp">
+            <button class="btn small ghost" id="btnClearHistory">Очистить историю</button>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="adminTabSettings" class="col hide">
+          <div class="dangerNote">
+            <b>Telegram (черновик):</b> если ты добавишь токен бота и chat_id канала прямо в этот файл и опубликуешь — их могут украсть. <br>
+            Правильно делать отправку через сервер/функцию (позже подключим).
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <div class="label">Telegram Bot Token</div>
+              <input id="tgToken" placeholder="123456:ABC..." />
+              <div class="hint">Хранится локально в этом браузере.</div>
+            </div>
+            <div class="field">
+              <div class="label">Telegram Channel chat_id</div>
+              <input id="tgChatId" placeholder="-1001234567890" />
+              <div class="hint">Обычно для канала начинается с -100...</div>
+            </div>
+          </div>
+          <button class="btn good" id="btnSaveTg">Сохранить Telegram настройки</button>
+
+          <div class="hr"></div>
+          <div class="field">
+            <div class="label">Текст по умолчанию в WhatsApp (куда отправлять)</div>
+            <div class="hint">Мы не можем выбрать чат автоматически. Откроется WhatsApp с текстом, а сотрудник выберет группу.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div id="staffPanel" class="col hide">
+        <div class="tabs">
+          <button class="tab active" data-staff-tab="op">Приход/Расход</button>
+          <button class="tab" data-staff-tab="draft">Черновик</button>
+          <button class="tab" data-staff-tab="help">Подсказка</button>
+        </div>
+
+        <!-- Operation -->
+        <div id="staffTabOp" class="col">
+          <div class="grid2">
+            <button class="btn good w100" id="btnModeIn">ПРИХОД</button>
+            <button class="btn danger w100" id="btnModeOut">РАСХОД</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="suggest field">
+            <div class="label">Поиск товара <span class="hint">введи “Б” → подсказки</span></div>
+            <input id="inpSearch" placeholder="Начни печатать..." autocomplete="off" />
+            <div id="dropdown" class="dropdown hide"></div>
+          </div>
+
+          <div class="row sp">
+            <div class="hint">Выбранные позиции</div>
+            <button class="btn small ghost" id="btnClearCart">Очистить</button>
+          </div>
+
+          <div id="cartList" class="list"></div>
+
+          <div class="field">
+            <div class="label">Комментарий (необязательно)</div>
+            <input id="inpComment" placeholder="Например: срочно, пересорт, возврат..." />
+          </div>
+
+          <div class="hr"></div>
+          <div class="row sp">
+            <div class="hint" id="opSummary">Итого позиций: 0</div>
+            <span class="pill" id="opPill">Режим: не выбран</span>
+          </div>
+
+          <div class="footerActions">
+            <button class="btn primary" id="btnGenerate">Сформировать текст</button>
+            <button class="btn good" id="btnSendTg">Отправить в Telegram</button>
+            <button class="btn" id="btnOpenWA">Открыть WhatsApp</button>
+          </div>
+
+          <div class="field">
+            <div class="label">Текст (копируй/проверяй)</div>
+            <div class="mono" id="outText">(пока пусто)</div>
+          </div>
+        </div>
+
+        <!-- Draft -->
+        <div id="staffTabDraft" class="col hide">
+          <div class="okNote">
+            Черновик (корзина + режим) сохраняется автоматически в этом браузере.
+          </div>
+          <button class="btn w100" id="btnLoadDraft">Загрузить черновик</button>
+          <button class="btn danger w100" id="btnDeleteDraft">Удалить черновик</button>
+        </div>
+
+        <!-- Help -->
+        <div id="staffTabHelp" class="col hide">
+          <div class="mono">
+1) Нажми ПРИХОД или РАСХОД
+2) Найди товар через поиск и подсказки
+3) Выбери количество (+ / -) и цвет (если есть)
+4) Нажми “Сформировать текст”
+5) Нажми “Отправить в Telegram” (если настроено) и/или “Открыть WhatsApp”
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================
+   Mishki Stock Draft (No server)
+   - Data in localStorage
+   - Admin creates users/products
+   - Staff does IN/OUT operations
+   - Telegram send: optional (local settings)
+   - WhatsApp open with prepared message
+========================= */
+
+/* ---------- Storage keys ---------- */
+const KEY_DB = "mishki_stock_db_v1";
+const KEY_SESSION = "mishki_stock_session_v1";
+const KEY_DRAFT = "mishki_stock_draft_v1";
+const KEY_TG = "mishki_stock_tg_v1";
+
+/* ---------- Helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const now = () => new Date();
+const pad2 = (n) => String(n).padStart(2,"0");
+function fmtDT(d){
+  return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=> el.classList.remove("show"), 2200);
+}
+function safeParse(json, fallback){
+  try{ return JSON.parse(json) ?? fallback; }catch(e){ return fallback; }
+}
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function uid(prefix="id"){
+  return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+}
+function normLogin(s){
+  return (s||"").trim();
+}
+function normPhone(s){
+  return (s||"").replace(/\D/g,"").trim();
+}
+
+/* ---------- DB schema ---------- */
+function defaultDB(){
+  return {
+    version: 1,
+    createdAt: now().toISOString(),
+    users: [
+      // will be created in first setup
+    ],
+    products: [
+      // demo products can be inserted after first admin create
+    ],
+    transactions: [
+      // {id, type:'in'|'out', userId, dt, comment, items:[{productId, name, unit, qty, color}]}
+    ]
+  };
+}
+
+function loadDB(){
+  const raw = localStorage.getItem(KEY_DB);
+  if(!raw) return defaultDB();
+  const db = safeParse(raw, defaultDB());
+  if(!db || typeof db !== "object") return defaultDB();
+  if(!Array.isArray(db.users)) db.users = [];
+  if(!Array.isArray(db.products)) db.products = [];
+  if(!Array.isArray(db.transactions)) db.transactions = [];
+  return db;
+}
+function saveDB(db){
+  localStorage.setItem(KEY_DB, JSON.stringify(db));
+}
+
+function loadSession(){
+  return safeParse(localStorage.getItem(KEY_SESSION), null);
+}
+function saveSession(sess){
+  localStorage.setItem(KEY_SESSION, JSON.stringify(sess));
+}
+function clearSession(){
+  localStorage.removeItem(KEY_SESSION);
+}
+
+function loadTg(){
+  return safeParse(localStorage.getItem(KEY_TG), { token:"", chatId:"" });
+}
+function saveTg(obj){
+  localStorage.setItem(KEY_TG, JSON.stringify(obj));
+}
+
+/* ---------- App state ---------- */
+let db = loadDB();
+let session = loadSession(); // {userId}
+let currentUser = null;      // resolved user object
+
+let staffMode = null;        // 'in'|'out'
+let cart = [];               // [{productId, qty, color}]
+let currentText = "";
+
+/* ---------- First setup ---------- */
+function hasAdmin(){
+  return db.users.some(u => u.role === "admin");
+}
+
+function ensureDemoProducts(){
+  // Add demo items only if no products
+  if(db.products.length) return;
+  db.products.push(
+    {
+      id: uid("p"),
+      name: "Бантик",
+      unit: "шт",
+      qtyMin: 1,
+      qtyMax: 300,
+      colors: ["красный","розовый","черный","белый"],
+      active: true
+    },
+    {
+      id: uid("p"),
+      name: "Коробка",
+      unit: "шт",
+      qtyMin: 1,
+      qtyMax: 300,
+      colors: ["красный","розовый","черный","белый"],
+      active: true
+    },
+    {
+      id: uid("p"),
+      name: "Шпажка",
+      unit: "коробка",
+      qtyMin: 1,
+      qtyMax: 2,
+      colors: [],
+      active: true
+    }
+  );
+  saveDB(db);
+}
+
+/* ---------- Auth UI ---------- */
+function setAuthUI(){
+  const firstSetup = $("firstSetup");
+  const loginBox = $("loginBox");
+  if(!hasAdmin()){
+    firstSetup.classList.remove("hide");
+    loginBox.classList.add("hide");
+  } else {
+    firstSetup.classList.add("hide");
+    loginBox.classList.remove("hide");
+  }
+}
+
+function resolveUser(){
+  session = loadSession();
+  if(!session || !session.userId){
+    currentUser = null;
+    return;
+  }
+  currentUser = db.users.find(u => u.id === session.userId) || null;
+  if(!currentUser){
+    clearSession();
+    session = null;
+  }
+}
+
+/* ---------- Main UI switching ---------- */
+function showLocked(){
+  $("locked").classList.remove("hide");
+  $("adminPanel").classList.add("hide");
+  $("staffPanel").classList.add("hide");
+  $("mainTitle").textContent = "Панель";
+  $("mainSub").textContent = "Войди, чтобы начать.";
+}
+
+function showAdmin(){
+  $("locked").classList.add("hide");
+  $("adminPanel").classList.remove("hide");
+  $("staffPanel").classList.add("hide");
+  $("mainTitle").textContent = "Руководитель • Управление";
+  $("mainSub").textContent = "Товары, пользователи, история, настройки.";
+  renderAdminProducts();
+  renderAdminUsers();
+  renderHistory();
+  renderHistoryFilters();
+  syncTgFields();
+}
+
+function showStaff(){
+  $("locked").classList.add("hide");
+  $("adminPanel").classList.add("hide");
+  $("staffPanel").classList.remove("hide");
+  $("mainTitle").textContent = "Сотрудник • Учёт";
+  $("mainSub").textContent = "Приход / Расход, поиск товаров, отправка отчёта.";
+  renderCart();
+  updateModeUI();
+  updateOutput();
+}
+
+function refreshWhoami(){
+  if(!currentUser){
+    $("whoami").textContent = "Не авторизован.";
+    return;
+  }
+  $("whoami").textContent = `Вход: ${currentUser.name} (${currentUser.role === "admin" ? "руководитель" : "сотрудник"})`;
+}
+
+function refreshApp(){
+  db = loadDB();
+  resolveUser();
+  setAuthUI();
+  refreshWhoami();
+
+  if(!currentUser){
+    showLocked();
+    return;
+  }
+  if(currentUser.role === "admin") showAdmin();
+  else showStaff();
+}
+
+/* ---------- Tabs ---------- */
+function initTabs(){
+  // login tabs
+  $("tabLoginLP").onclick = () => {
+    $("tabLoginLP").classList.add("active");
+    $("tabLoginPhone").classList.remove("active");
+    $("panelLP").classList.remove("hide");
+    $("panelPhone").classList.add("hide");
+  };
+  $("tabLoginPhone").onclick = () => {
+    $("tabLoginPhone").classList.add("active");
+    $("tabLoginLP").classList.remove("active");
+    $("panelPhone").classList.remove("hide");
+    $("panelLP").classList.add("hide");
+  };
+
+  // admin tabs
+  document.querySelectorAll("[data-admin-tab]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      const t = btn.getAttribute("data-admin-tab");
+      $("adminTabProducts").classList.toggle("hide", t !== "products");
+      $("adminTabUsers").classList.toggle("hide", t !== "users");
+      $("adminTabHistory").classList.toggle("hide", t !== "history");
+      $("adminTabSettings").classList.toggle("hide", t !== "settings");
+    });
+  });
+
+  // staff tabs
+  document.querySelectorAll("[data-staff-tab]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll("[data-staff-tab]").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      const t = btn.getAttribute("data-staff-tab");
+      $("staffTabOp").classList.toggle("hide", t !== "op");
+      $("staffTabDraft").classList.toggle("hide", t !== "draft");
+      $("staffTabHelp").classList.toggle("hide", t !== "help");
+    });
+  });
+}
+
+/* ---------- Create admin ---------- */
+$("btnCreateAdmin").addEventListener("click", ()=>{
+  const login = normLogin($("setupAdminLogin").value);
+  const pass = $("setupAdminPass").value || "";
+  if(login.length < 2){ toast("Введите логин руководителя"); return; }
+  if(pass.length < 4){ toast("Пароль минимум 4 символа"); return; }
+
+  if(hasAdmin()){
+    toast("Руководитель уже создан");
+    setAuthUI();
+    return;
+  }
+
+  const user = {
+    id: uid("u"),
+    role: "admin",
+    name: "Руководитель",
+    login,
+    pass,      // ⚠️ local only. not secure for publication
+    phone: ""
+  };
+  db.users.push(user);
+  saveDB(db);
+
+  ensureDemoProducts();
+
+  toast("Руководитель создан. Теперь войдите.");
+  $("setupAdminLogin").value = "";
+  $("setupAdminPass").value = "";
+  setAuthUI();
+});
+
+/* ---------- Login (login+pass) ---------- */
+$("btnLogin").addEventListener("click", ()=>{
+  const login = normLogin($("inpLogin").value);
+  const pass = $("inpPass").value || "";
+  const u = db.users.find(x => x.login === login && x.pass === pass);
+  if(!u){ toast("Неверный логин или пароль"); return; }
+  saveSession({ userId: u.id });
+  $("inpPass").value = "";
+  $("inpLogin").value = "";
+  toast("Вход выполнен");
+  refreshApp();
+});
+
+/* ---------- Login (phone flow) ---------- */
+$("btnPhoneNext").addEventListener("click", ()=>{
+  const phone = normPhone($("inpPhone").value);
+  if(phone.length < 10){ toast("Введите номер телефона"); return; }
+
+  // Find user by phone
+  const u = db.users.find(x => normPhone(x.phone) === phone);
+  if(!u){ toast("Номер не найден в базе"); return; }
+
+  // If already has login+pass -> login directly
+  if(u.login && u.pass){
+    saveSession({ userId: u.id });
+    toast("Вход выполнен");
+    refreshApp();
+    return;
+  }
+
+  // Otherwise enroll
+  $("phoneEnroll").classList.remove("hide");
+  $("enrollLogin").value = u.login || "";
+  $("enrollPass").value = "";
+  $("btnEnrollSave").onclick = ()=>{
+    const nl = normLogin($("enrollLogin").value);
+    const np = $("enrollPass").value || "";
+    if(nl.length < 2){ toast("Введите логин"); return; }
+    if(np.length < 4){ toast("Пароль минимум 4 символа"); return; }
+
+    // Prevent duplicate login
+    const exists = db.users.some(x => x.id !== u.id && x.login === nl);
+    if(exists){ toast("Такой логин уже занят"); return; }
+
+    u.login = nl;
+    u.pass = np;
+    saveDB(db);
+
+    saveSession({ userId: u.id });
+    toast("Готово. Вход выполнен");
+    refreshApp();
+  };
+});
+
+/* ---------- Logout ---------- */
+$("btnLogout").addEventListener("click", ()=>{
+  clearSession();
+  currentUser = null;
+  staffMode = null;
+  cart = [];
+  currentText = "";
+  toast("Вы вышли");
+  refreshApp();
+});
+
+/* ---------- Export / Reset ---------- */
+$("btnExport").addEventListener("click", ()=>{
+  const dump = JSON.stringify(db, null, 2);
+  const blob = new Blob([dump], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mishki-stock-export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Экспорт скачан");
+});
+
+$("btnReset").addEventListener("click", ()=>{
+  const ok = confirm("Сбросить локальные данные? Удалятся товары, пользователи, история, настройки.");
+  if(!ok) return;
+  localStorage.removeItem(KEY_DB);
+  localStorage.removeItem(KEY_SESSION);
+  localStorage.removeItem(KEY_DRAFT);
+  localStorage.removeItem(KEY_TG);
+  db = loadDB();
+  session = null;
+  currentUser = null;
+  cart = [];
+  staffMode = null;
+  toast("Сброс выполнен");
+  refreshApp();
+});
+
+/* =========================
+   ADMIN: PRODUCTS
+========================= */
+function renderAdminProducts(){
+  const box = $("productList");
+  box.innerHTML = "";
+  const products = db.products.slice().sort((a,b)=> a.name.localeCompare(b.name,"ru"));
+  if(!products.length){
+    box.innerHTML = `<div class="dangerNote">Товаров нет. Добавьте первый товар.</div>`;
+    return;
+  }
+  products.forEach(p=>{
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `
+      <div class="head">
+        <div>
+          <div class="name">${escapeHtml(p.name)} ${p.active ? "" : `<span class="pill">выкл</span>`}</div>
+          <div class="meta">Ед.: <b>${escapeHtml(p.unit || "-")}</b> • Кол-во: <b>${p.qtyMin ?? 1}</b>…<b>${p.qtyMax ?? 999}</b> • Цвета: <b>${(p.colors||[]).length}</b></div>
+        </div>
+        <div class="row">
+          <button class="btn small" data-act="edit">Изменить</button>
+          <button class="btn small danger" data-act="del">Удалить</button>
+        </div>
+      </div>
+      <div class="chiprow">
+        ${(p.colors||[]).map(c=>`<span class="chip">${escapeHtml(c)}</span>`).join("") || `<span class="hint">Без цветов</span>`}
+      </div>
+    `;
+    el.querySelector('[data-act="edit"]').onclick = ()=> editProduct(p.id);
+    el.querySelector('[data-act="del"]').onclick = ()=> deleteProduct(p.id);
+    box.appendChild(el);
+  });
+}
+
+function addProductModal(prefill=null){
+  const p = prefill || {
+    id: uid("p"),
+    name: "",
+    unit: "шт",
+    qtyMin: 1,
+    qtyMax: 300,
+    colors: [],
+    active: true
+  };
+  const colorsStr = (p.colors||[]).join(", ");
+  const html = `
+Название товара: (например: Бантик)
+Единица: (шт / коробка / кг ...)
+Мин кол-во:
+Макс кол-во:
+Цвета через запятую (необязательно):
+Активен (да/нет)
+`;
+  const name = prompt("Название товара:", p.name);
+  if(name === null) return;
+
+  const unit = prompt("Единица измерения:", p.unit || "шт");
+  if(unit === null) return;
+
+  const qmin = prompt("Минимум количества:", String(p.qtyMin ?? 1));
+  if(qmin === null) return;
+
+  const qmax = prompt("Максимум количества:", String(p.qtyMax ?? 300));
+  if(qmax === null) return;
+
+  const colors = prompt("Цвета через запятую (или пусто):", colorsStr);
+  if(colors === null) return;
+
+  const active = confirm("Товар активен? (ОК = да, Отмена = нет)");
+
+  const qtyMin = clamp(parseInt(qmin,10) || 1, 1, 999999);
+  const qtyMax = clamp(parseInt(qmax,10) || qtyMin, qtyMin, 999999);
+
+  p.name = name.trim();
+  p.unit = (unit||"").trim() || "шт";
+  p.qtyMin = qtyMin;
+  p.qtyMax = qtyMax;
+  p.colors = (colors||"").split(",").map(s=>s.trim()).filter(Boolean);
+  p.active = active;
+
+  if(!p.name){ toast("Название не может быть пустым"); return; }
+
+  const exists = db.products.some(x => x.id !== p.id && x.name.toLowerCase() === p.name.toLowerCase());
+  if(exists){
+    toast("Товар с таким названием уже есть");
+    return;
+  }
+
+  const idx = db.products.findIndex(x=>x.id===p.id);
+  if(idx >= 0) db.products[idx] = p;
+  else db.products.push(p);
+
+  saveDB(db);
+  renderAdminProducts();
+  toast(idx>=0 ? "Товар обновлён" : "Товар добавлен");
+}
+
+function editProduct(id){
+  const p = db.products.find(x=>x.id===id);
+  if(!p) return;
+  addProductModal(structuredClone(p));
+}
+
+function deleteProduct(id){
+  const p = db.products.find(x=>x.id===id);
+  if(!p) return;
+  const ok = confirm(`Удалить товар "${p.name}"?`);
+  if(!ok) return;
+  db.products = db.products.filter(x=>x.id!==id);
+  saveDB(db);
+  renderAdminProducts();
+  toast("Удалено");
+}
+
+$("btnAddProduct").addEventListener("click", ()=> addProductModal());
+
+/* =========================
+   ADMIN: USERS
+========================= */
+function renderAdminUsers(){
+  const box = $("userList");
+  box.innerHTML = "";
+  const users = db.users.slice().sort((a,b)=> (a.role===b.role? a.name.localeCompare(b.name,"ru") : a.role.localeCompare(b.role)));
+  users.forEach(u=>{
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `
+      <div class="head">
+        <div>
+          <div class="name">${escapeHtml(u.name)} <span class="pill">${u.role==="admin" ? "руководитель" : "сотрудник"}</span></div>
+          <div class="meta">Логин: <b>${escapeHtml(u.login || "-")}</b> • Тел: <b>${escapeHtml(u.phone || "-")}</b></div>
+        </div>
+        <div class="row">
+          <button class="btn small" data-act="edit">Изменить</button>
+          ${u.role==="admin" ? "" : `<button class="btn small danger" data-act="del">Удалить</button>`}
+        </div>
+      </div>
+    `;
+    el.querySelector('[data-act="edit"]').onclick = ()=> editUser(u.id);
+    const delBtn = el.querySelector('[data-act="del"]');
+    if(delBtn) delBtn.onclick = ()=> deleteUser(u.id);
+    box.appendChild(el);
+  });
+  renderHistoryFilters();
+}
+
+function addUserModal(prefill=null){
+  const u = prefill || {
+    id: uid("u"),
+    role: "staff",
+    name: "Сотрудник",
+    login: "",
+    pass: "",
+    phone: ""
+  };
+
+  const name = prompt("Имя пользователя:", u.name);
+  if(name === null) return;
+
+  const role = prefill ? u.role : "staff"; // don't allow creating admin here
+  let phone = prompt("Номер телефона (можно пусто):", u.phone || "");
+  if(phone === null) return;
+  phone = normPhone(phone);
+
+  let login = prompt("Логин (можно пусто, если вход по телефону):", u.login || "");
+  if(login === null) return;
+  login = normLogin(login);
+
+  let pass = "";
+  if(login){
+    pass = prompt("Пароль:", u.pass || "");
+    if(pass === null) return;
+  }
+
+  // Validate uniqueness
+  if(login){
+    const exists = db.users.some(x => x.id!==u.id && x.login === login);
+    if(exists){ toast("Такой логин уже занят"); return; }
+  }
+  if(phone){
+    const existsP = db.users.some(x => x.id!==u.id && normPhone(x.phone) === phone);
+    if(existsP){ toast("Такой номер уже есть в базе"); return; }
+  }
+
+  u.name = (name||"").trim() || "Сотрудник";
+  u.role = role;
+  u.phone = phone;
+  u.login = login;
+  u.pass = login ? (pass||"") : "";
+
+  const idx = db.users.findIndex(x=>x.id===u.id);
+  if(idx >= 0) db.users[idx] = u;
+  else db.users.push(u);
+
+  saveDB(db);
+  renderAdminUsers();
+  toast(idx>=0 ? "Пользователь обновлён" : "Пользователь добавлен");
+}
+
+function editUser(id){
+  const u = db.users.find(x=>x.id===id);
+  if(!u) return;
+  addUserModal(structuredClone(u));
+}
+
+function deleteUser(id){
+  const u = db.users.find(x=>x.id===id);
+  if(!u || u.role==="admin") return;
+  const ok = confirm(`Удалить пользователя "${u.name}"?`);
+  if(!ok) return;
+  db.users = db.users.filter(x=>x.id!==id);
+  saveDB(db);
+  renderAdminUsers();
+  toast("Удалено");
+}
+
+$("btnAddUser").addEventListener("click", ()=> addUserModal());
+
+/* =========================
+   ADMIN: HISTORY
+========================= */
+function renderHistoryFilters(){
+  const sel = $("histUserFilter");
+  if(!sel) return;
+  const users = db.users.filter(u=>u.role==="staff");
+  sel.innerHTML = `<option value="all">Все</option>` + users.map(u=>`<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
+}
+
+$("histUserFilter").addEventListener("change", renderHistory);
+$("histTypeFilter").addEventListener("change", renderHistory);
+
+function renderHistory(){
+  const list = $("histList");
+  if(!list) return;
+  list.innerHTML = "";
+  const userFilter = $("histUserFilter").value || "all";
+  const typeFilter = $("histTypeFilter").value || "all";
+
+  let rows = db.transactions.slice().sort((a,b)=> (b.dt||"").localeCompare(a.dt||""));
+  if(userFilter !== "all") rows = rows.filter(r=> r.userId === userFilter);
+  if(typeFilter !== "all") rows = rows.filter(r=> r.type === typeFilter);
+
+  if(!rows.length){
+    list.innerHTML = `<div class="hint">История пуста.</div>`;
+    return;
+  }
+
+  rows.forEach(t=>{
+    const u = db.users.find(x=>x.id===t.userId);
+    const dt = t.dt ? new Date(t.dt) : null;
+    const title = t.type==="in" ? "ПРИХОД" : "РАСХОД";
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `
+      <div class="head">
+        <div>
+          <div class="name">${title} <span class="pill">${escapeHtml(u?.name || "—")}</span></div>
+          <div class="meta">${dt ? fmtDT(dt) : ""}${t.comment ? " • " + escapeHtml(t.comment) : ""}</div>
+        </div>
+        <button class="btn small danger">Удалить</button>
+      </div>
+      <div class="mono">${escapeHtml(formatItemsText(t.items||[], false))}</div>
+    `;
+    el.querySelector("button").onclick = ()=>{
+      const ok = confirm("Удалить эту запись из истории?");
+      if(!ok) return;
+      db.transactions = db.transactions.filter(x=>x.id!==t.id);
+      saveDB(db);
+      renderHistory();
+      toast("Удалено");
+    };
+    list.appendChild(el);
+  });
+}
+
+$("btnClearHistory").addEventListener("click", ()=>{
+  const ok = confirm("Очистить всю историю?");
+  if(!ok) return;
+  db.transactions = [];
+  saveDB(db);
+  renderHistory();
+  toast("История очищена");
+});
+
+/* =========================
+   ADMIN: TELEGRAM SETTINGS
+========================= */
+function syncTgFields(){
+  const tg = loadTg();
+  $("tgToken").value = tg.token || "";
+  $("tgChatId").value = tg.chatId || "";
+}
+$("btnSaveTg").addEventListener("click", ()=>{
+  const token = ($("tgToken").value || "").trim();
+  const chatId = ($("tgChatId").value || "").trim();
+  saveTg({token, chatId});
+  toast("Telegram настройки сохранены (локально)");
+});
+
+/* =========================
+   STAFF: MODE + SEARCH + CART
+========================= */
+function updateModeUI(){
+  const pill = $("opPill");
+  if(!pill) return;
+  if(staffMode === "in") pill.textContent = "Режим: ПРИХОД";
+  else if(staffMode === "out") pill.textContent = "Режим: РАСХОД";
+  else pill.textContent = "Режим: не выбран";
+}
+
+$("btnModeIn").addEventListener("click", ()=>{
+  staffMode = "in";
+  updateModeUI();
+  saveDraft();
+  toast("Выбран ПРИХОД");
+});
+
+$("btnModeOut").addEventListener("click", ()=>{
+  staffMode = "out";
+  updateModeUI();
+  saveDraft();
+  toast("Выбран РАСХОД");
+});
+
+function activeProducts(){
+  return db.products.filter(p=>p.active);
+}
+
+function renderDropdown(query){
+  const dd = $("dropdown");
+  const q = (query||"").trim().toLowerCase();
+  if(!q){
+    dd.classList.add("hide");
+    dd.innerHTML = "";
+    return;
+  }
+  const matches = activeProducts()
+    .filter(p => p.name.toLowerCase().includes(q))
+    .slice(0, 10);
+
+  if(!matches.length){
+    dd.classList.add("hide");
+    dd.innerHTML = "";
+    return;
+  }
+
+  dd.innerHTML = matches.map(p=>{
+    const meta = `${p.unit || "-"} • ${p.qtyMin ?? 1}…${p.qtyMax ?? 999}${(p.colors||[]).length ? " • " + p.colors.length + " цвета" : ""}`;
+    return `<div class="dropitem" data-id="${p.id}">
+      <div>
+        <div class="dropname">${escapeHtml(p.name)}</div>
+        <div class="dropmeta">${escapeHtml(meta)}</div>
+      </div>
+      <div class="pill">+</div>
+    </div>`;
+  }).join("");
+
+  dd.classList.remove("hide");
+  dd.querySelectorAll(".dropitem").forEach(it=>{
+    it.onclick = ()=>{
+      const id = it.getAttribute("data-id");
+      addToCart(id);
+      $("inpSearch").value = "";
+      dd.classList.add("hide");
+      dd.innerHTML = "";
+      $("inpSearch").focus();
+    };
+  });
+}
+
+$("inpSearch").addEventListener("input", (e)=>{
+  renderDropdown(e.target.value);
+});
+document.addEventListener("click", (e)=>{
+  const dd = $("dropdown");
+  const box = $("inpSearch");
+  if(!dd) return;
+  if(dd.classList.contains("hide")) return;
+  const inside = dd.contains(e.target) || box.contains(e.target);
+  if(!inside){
+    dd.classList.add("hide");
+  }
+});
+
+function addToCart(productId){
+  const p = db.products.find(x=>x.id===productId);
+  if(!p) return;
+  // if already in cart: +1
+  let item = cart.find(x=>x.productId===productId && (x.color||"") === "");
+  // If product has colors, we add with default color empty -> user selects
+  const base = cart.find(x=>x.productId===productId && (x.color||"") === (p.colors?.[0]||""));
+  if(p.colors && p.colors.length){
+    // Try add with first color if already chosen, else create new with first color
+    if(base){
+      base.qty = clamp(base.qty + 1, p.qtyMin ?? 1, p.qtyMax ?? 999999);
+    } else {
+      cart.push({ productId, qty: clamp(1, p.qtyMin ?? 1, p.qtyMax ?? 999999), color: p.colors[0] });
+    }
+  } else {
+    if(item){
+      item.qty = clamp(item.qty + 1, p.qtyMin ?? 1, p.qtyMax ?? 999999);
+    } else {
+      cart.push({ productId, qty: clamp(1, p.qtyMin ?? 1, p.qtyMax ?? 999999), color: "" });
+    }
+  }
+  saveDraft();
+  renderCart();
+  toast(`Добавлено: ${p.name}`);
+}
+
+function renderCart(){
+  const list = $("cartList");
+  if(!list) return;
+  list.innerHTML = "";
+  if(!cart.length){
+    list.innerHTML = `<div class="hint">Пока ничего не выбрано.</div>`;
+    $("opSummary").textContent = "Итого позиций: 0";
+    return;
+  }
+
+  cart.forEach((c, idx)=>{
+    const p = db.products.find(x=>x.id===c.productId);
+    if(!p) return;
+    const min = p.qtyMin ?? 1;
+    const max = p.qtyMax ?? 999999;
+
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = `
+      <div class="head">
+        <div>
+          <div class="name">${escapeHtml(p.name)}</div>
+          <div class="meta">Ед.: <b>${escapeHtml(p.unit || "-")}</b> • Лимит: <b>${min}</b>…<b>${max}</b></div>
+        </div>
+        <button class="btn small danger" title="Удалить">Удалить</button>
+      </div>
+
+      ${p.colors && p.colors.length ? `
+        <div class="chiprow" data-colors>
+          ${p.colors.map(col=>`<span class="chip ${col===c.color ? "active":""}" data-col="${escapeHtml(col)}">${escapeHtml(col)}</span>`).join("")}
+        </div>
+      ` : `<div class="hint">Цвет: не требуется</div>`}
+
+      <div class="qty">
+        <button class="btn small" data-q="minus">−</button>
+        <div class="box">
+          <div>
+            <div class="n" data-n>${c.qty}</div>
+            <div class="mini">Количество</div>
+          </div>
+          <div class="pill">${escapeHtml(p.unit||"")}</div>
+        </div>
+        <button class="btn small" data-q="plus">+</button>
+      </div>
+    `;
+
+    el.querySelector("button[title='Удалить']").onclick = ()=>{
+      cart.splice(idx,1);
+      saveDraft();
+      renderCart();
+      toast("Удалено");
+    };
+
+    el.querySelector("[data-q='minus']").onclick = ()=>{
+      c.qty = clamp(c.qty - 1, min, max);
+      saveDraft();
+      renderCart();
+    };
+    el.querySelector("[data-q='plus']").onclick = ()=>{
+      c.qty = clamp(c.qty + 1, min, max);
+      saveDraft();
+      renderCart();
+    };
+
+    const colorsBox = el.querySelector("[data-colors]");
+    if(colorsBox){
+      colorsBox.querySelectorAll(".chip").forEach(ch=>{
+        ch.onclick = ()=>{
+          const col = ch.getAttribute("data-col");
+          c.color = col;
+          saveDraft();
+          renderCart();
+        };
+      });
+    }
+
+    list.appendChild(el);
+  });
+
+  $("opSummary").textContent = `Итого позиций: ${cart.length}`;
+}
+
+$("btnClearCart").addEventListener("click", ()=>{
+  cart = [];
+  saveDraft();
+  renderCart();
+  toast("Очищено");
+});
+
+/* ---------- Draft save/load ---------- */
+function saveDraft(){
+  const d = { staffMode, cart, comment: $("inpComment")?.value || "" };
+  localStorage.setItem(KEY_DRAFT, JSON.stringify(d));
+}
+function loadDraft(){
+  const d = safeParse(localStorage.getItem(KEY_DRAFT), null);
+  if(!d) return false;
+  staffMode = d.staffMode || null;
+  cart = Array.isArray(d.cart) ? d.cart : [];
+  if($("inpComment")) $("inpComment").value = d.comment || "";
+  updateModeUI();
+  renderCart();
+  updateOutput();
+  return true;
+}
+
+$("btnLoadDraft").addEventListener("click", ()=>{
+  const ok = loadDraft();
+  toast(ok ? "Черновик загружен" : "Черновик пуст");
+});
+$("btnDeleteDraft").addEventListener("click", ()=>{
+  localStorage.removeItem(KEY_DRAFT);
+  toast("Черновик удалён");
+});
+
+/* ---------- Output generation ---------- */
+function formatItemsText(items, numbered=true){
+  if(!items.length) return numbered ? "—" : "";
+  return items.map((it, i)=>{
+    const colorPart = it.color ? ` — цвет: ${it.color}` : "";
+    const prefix = numbered ? `${i+1}) ` : "- ";
+    return `${prefix}${it.name} — ${it.qty} ${it.unit}${colorPart}`;
+  }).join("\n");
+}
+
+function buildMessage(){
+  const type = staffMode === "in" ? "📦 ПРИХОД" : staffMode === "out" ? "📤 РАСХОД" : "⚠️ НЕ ВЫБРАН РЕЖИМ";
+  const userName = currentUser?.name || "—";
+  const dt = fmtDT(now());
+  const comment = ($("inpComment")?.value || "").trim();
+
+  const items = cart.map(c=>{
+    const p = db.products.find(x=>x.id===c.productId);
+    return {
+      productId: c.productId,
+      name: p?.name || "—",
+      unit: p?.unit || "",
+      qty: c.qty,
+      color: c.color || ""
+    };
+  });
+
+  const itemsText = formatItemsText(items, false);
+  const head =
+`${type}
+Сотрудник: ${userName}
+Дата: ${dt}`;
+
+  const com = comment ? `\nКомментарий: ${comment}` : "";
+  const body = `\n\n${itemsText}\n\nИтого позиций: ${items.length}${com}`;
+  return { text: head + body, items };
+}
+
+function updateOutput(){
+  $("outText").textContent = currentText || "(пока пусто)";
+}
+
+$("inpComment").addEventListener("input", ()=>{ saveDraft(); });
+
+$("btnGenerate").addEventListener("click", ()=>{
+  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
+  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
+  const {text} = buildMessage();
+  currentText = text;
+  updateOutput();
+  saveDraft();
+  toast("Текст сформирован");
+});
+
+/* ---------- Telegram send (draft) ---------- */
+async function sendToTelegram(text){
+  const tg = loadTg();
+  const token = (tg.token||"").trim();
+  const chatId = (tg.chatId||"").trim();
+  if(!token || !chatId){
+    toast("Настрой Telegram: token и chat_id (в админке)");
+    return {ok:false, error:"no_config"};
+  }
+
+  // NOTE: This is client-side; not secure for publication. Draft only.
+  const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+  const payload = {
+    chat_id: chatId,
+    text: text,
+    disable_web_page_preview: true
+  };
+
+  const res = await fetch(url, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(()=>({ok:false}));
+  if(!data.ok){
+    return {ok:false, error: data?.description || "send_failed"};
+  }
+  return {ok:true};
+}
+
+$("btnSendTg").addEventListener("click", async ()=>{
+  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
+  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
+  const {text, items} = buildMessage();
+  currentText = text;
+  updateOutput();
+
+  // Save transaction to history locally
+  const t = {
+    id: uid("t"),
+    type: staffMode,
+    userId: currentUser?.id || "",
+    dt: now().toISOString(),
+    comment: ($("inpComment")?.value || "").trim(),
+    items
+  };
+  db.transactions.push(t);
+  saveDB(db);
+
+  toast("Запись сохранена в историю (локально)");
+
+  try{
+    const r = await sendToTelegram(text);
+    if(r.ok) toast("Отправлено в Telegram ✅");
+    else toast("Telegram: не отправлено (проверь настройки)");
+  }catch(e){
+    toast("Telegram: ошибка отправки");
+  }
+});
+
+/* ---------- WhatsApp open ---------- */
+$("btnOpenWA").addEventListener("click", ()=>{
+  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
+  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
+  const {text, items} = buildMessage();
+  currentText = text;
+  updateOutput();
+
+  // Open WhatsApp with prefilled message (user selects chat manually)
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank");
+  toast("WhatsApp открыт (выберите чат)");
+});
+
+/* =========================
+   Utilities
+========================= */
+function escapeHtml(str){
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[s]));
+}
+
+/* =========================
+   INIT
+========================= */
+function init(){
+  initTabs();
+  setAuthUI();
+
+  // Auto load draft for staff
+  loadDraft();
+
+  refreshApp();
+}
+
+init();
+
+/* If user is admin, ensure demo products exist (only once) */
+if(hasAdmin()) ensureDemoProducts();
+</script>
+</body>
+</html>
