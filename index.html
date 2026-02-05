@@ -1,1709 +1,1743 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Mishki.kz • Учёт (Черновик без сервера)</title>
-  <style>
-    :root{
-      --bg1:#0b0f14;
-      --bg2:#0f1722;
-      --card:rgba(255,255,255,.07);
-      --card2:rgba(255,255,255,.10);
-      --stroke:rgba(255,255,255,.14);
-      --text:rgba(255,255,255,.92);
-      --muted:rgba(255,255,255,.68);
-      --muted2:rgba(255,255,255,.52);
-      --gold:#c9a45b;
-      --red:#ff4d4d;
-      --green:#3cff8a;
-      --shadow: 0 16px 40px rgba(0,0,0,.45);
-      --r:22px;
-      --r2:16px;
-    }
+<!DOCTYPE html>  <html lang="ru">  
+<head>  
+<meta charset="UTF-8" />  
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+<title>Mishki.kz</title>  <style>  
+  :root{  
+    --red:#c40000;  
+    --bg:#f6f6f6;  
+    --text:#222;  
+    --muted:#666;  
+    --card:#fff;  
+    --border:#e9e9e9;  
+    --ok:#1ea44f;  
+    --warn:#8a2a2a;  
+  }  
+  
+  *{box-sizing:border-box}  
+  body{  
+    margin:0;  
+    font-family:Arial, sans-serif;  
+    background:var(--bg);  
+    color:var(--text);  
+    overflow-x:hidden;  
+  }  
+  
+  .container{  
+    max-width:520px;  
+    margin:0 auto;  
+    min-height:100vh;  
+    padding:18px 16px 26px;  
+    background:var(--card);  
+    position:relative;  
+  }  
+  
+  /* ====== снег ====== */  
+  .snowflake{  
+    position:fixed;  
+    top:-20px;  
+    color:#fff;  
+    user-select:none;  
+    pointer-events:none;  
+    z-index:9999;  
+    opacity:.95;  
+    text-shadow:0 1px 2px rgba(0,0,0,.18);  
+    animation: snowFall linear infinite;  
+  }  
+  @keyframes snowFall{  
+    to { transform: translateY(110vh); }  
+  }  
+  
+  h1{  
+    margin:10px 0 8px;  
+    font-size:32px;  
+    line-height:1.05;  
+    color:var(--red);  
+    font-weight:900;  
+    letter-spacing:-0.5px;  
+  }  
+  
+  p{  
+    margin:0 0 14px;  
+    color:#333;  
+    line-height:1.45;  
+    font-size:15px;  
+  }  
+  
+  .topbar{  
+    display:flex;  
+    align-items:center;  
+    justify-content:space-between;  
+    gap:10px;  
+    margin-bottom:8px;  
+  }  
+  
+  .lang{  
+    font-size:13px;  
+    color:#444;  
+    user-select:none;  
+  }  
+  .lang .btnLang{  
+    border:none;  
+    background:transparent;  
+    font-weight:900;  
+    cursor:pointer;  
+    padding:6px 8px;  
+    border-radius:10px;  
+  }  
+  .lang .btnLang.active{  
+    color:var(--red);  
+    background:rgba(196,0,0,0.08);  
+  }  
+  .lang .btnLang:not(.active){  
+    color:#777;  
+  }  
+  
+  .worktime{  
+    font-size:12.5px;  
+    color:#666;  
+    text-align:right;  
+    line-height:1.2;  
+  }  
+  
+  label{  
+    display:block;  
+    font-weight:800;  
+    margin-top:14px;  
+    margin-bottom:6px;  
+    font-size:14px;  
+    color:#222;  
+  }  
+  
+  input, textarea{  
+    width:100%;  
+    padding:14px;  
+    border-radius:12px;  
+    border:1px solid #d9d9d9;  
+    font-size:16px;  
+    outline:none;  
+    background:#fff;  
+  }  
+  
+  textarea{resize:none; min-height:90px}  
+  
+  input:focus, textarea:focus{  
+    border-color:var(--red);  
+    box-shadow:0 0 0 3px rgba(196,0,0,0.08);  
+  }  
+  
+  /* валидное поле */  
+  .valid{  
+    border-color: var(--ok) !important;  
+    box-shadow: 0 0 0 3px rgba(30,164,79,0.14) !important;  
+  }  
+  
+  .hint{  
+    font-size:12.5px;  
+    color:var(--muted);  
+    line-height:1.35;  
+    margin-top:6px;  
+  }  
+  
+  button{  
+    width:100%;  
+    padding:16px;  
+    border:none;  
+    border-radius:16px;  
+    font-size:17px;  
+    font-weight:900;  
+    cursor:pointer;  
+    margin-top:14px;  
+  }  
+  
+  .btnMain{ background:var(--red); color:#fff; }  
+  .btnMain:active{transform:scale(0.99)}  
+  .btnSecond{ background:#ececec; color:#333; font-weight:800; }  
+  
+  /* выбор типа */  
+  .typeBtn{  
+    background:#fff;  
+    color:#222;  
+    border:1px solid var(--border);  
+    font-weight:900;  
+    text-align:left;  
+    padding:16px 16px;  
+    border-radius:18px;  
+    transition: .15s ease;  
+  }  
+  .typeBtn small{  
+    display:block;  
+    color:#666;  
+    font-weight:700;  
+    margin-top:6px;  
+    font-size:12.5px;  
+    line-height:1.25;  
+  }  
+  .typeBtn.active{  
+    border-color:var(--red);  
+    box-shadow:0 0 0 3px rgba(196,0,0,0.08);  
+  }  
+  
+/* ЧИПЫ времени */
 
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(1200px 700px at 20% 10%, rgba(201,164,91,.20), transparent 55%),
-        radial-gradient(900px 600px at 85% 35%, rgba(60,255,138,.10), transparent 55%),
-        radial-gradient(900px 650px at 30% 90%, rgba(255,77,77,.10), transparent 55%),
-        linear-gradient(180deg, var(--bg1), var(--bg2));
-      overflow-x:hidden;
-    }
+/* ряд-контейнер */
+.timeRow{
+  margin-top:10px;
+}
 
-    .wrap{
-      min-height:100%;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:18px;
-    }
+/* быстрые — 3 колонки */
+#quickRow1{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+}
 
-    .app{
-      width: min(980px, 100%);
-      display:grid;
-      grid-template-columns: 1fr;
-      gap:14px;
-    }
+/* часы — 5 колонок (2 ряда по 5) */
+.timeRow.grid{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:8px;               /* было 10 — компактнее */
+}
 
-    @media (min-width: 980px){
-      .app{ grid-template-columns: 430px 1fr; align-items:start; }
-    }
+/* кнопки */
+.timeBtn{
+  background:#fff;
+  border:1px solid var(--border);
+  color:#222;
+  font-weight:900;
+  padding:13px 10px;
+  border-radius:14px;
+  font-size:14px;
+  transition:.12s ease;
+  margin-top:0;
 
-    .card{
-      border: 1px solid var(--stroke);
-      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: var(--r);
-      box-shadow: var(--shadow);
-      padding: 16px;
-      overflow:hidden;
-      position:relative;
-    }
+  min-width:0;           /* важно: чтобы grid не выталкивал кнопки */
+}
 
-    .card::before{
-      content:"";
-      position:absolute;
-      inset:-2px;
-      background: radial-gradient(700px 180px at 20% 0%, rgba(201,164,91,.25), transparent 60%);
-      pointer-events:none;
-      opacity:.55;
-    }
+/* маленькие кнопки (для часов) */
+.timeBtn--sm{
+  padding:11px 6px;
+  font-size:13px;
+}
 
-    .card > *{position:relative}
+.timeBtn.active {
+  border-color: var(--ok);
+  background: rgba(30, 164, 79, 0.08);
+  box-shadow: 0 0 0 3px rgba(30, 164, 79, 0.18);
+}
+  
+  .hidden{display:none !important;}  
+  
+  .error{  
+    margin-top:8px;  
+    padding:10px 12px;  
+    border-radius:12px;  
+    background:#fff3f3;  
+    border:1px solid rgba(196,0,0,0.25);  
+    color:var(--red);  
+    font-size:13px;  
+    line-height:1.35;  
+    display:none;  
+  }  
+  .error.show{display:block}  
+  
+  /* плавные переходы экранов */  
+  .screen{  
+    opacity:1;  
+    transform:translateY(0);  
+    transition: opacity .18s ease, transform .18s ease;  
+  }  
+  .screen.hidden{  
+    display:block !important;  
+    opacity:0;  
+    transform:translateY(8px);  
+    pointer-events:none;  
+    height:0;  
+    overflow:hidden;  
+  }  
+  
+  /* подтверждение */  
+  #confirmList{  
+    margin-top:10px;  
+    border:1px solid var(--border);  
+    border-radius:18px;  
+    padding:12px 12px;  
+    background:#fbfbfb;  
+  }  
+  .cRow{  
+    display:flex;  
+    align-items:flex-start;  
+    justify-content:space-between;  
+    gap:12px;  
+    padding:10px 10px;  
+    border-radius:14px;  
+    background:#fff;  
+    border:1px solid #efefef;  
+    margin-top:10px;  
+  }  
+  .cText{flex:1}  
+  .cRow b{  
+    display:block;  
+    font-size:15px;  
+    margin-bottom:4px;  
+  }  
+  .cRow span{  
+    display:block;  
+    font-size:14px;  
+    color:#333;  
+    line-height:1.35;  
+    white-space:pre-wrap;  
+    word-break:break-word;  
+  }  
+  .editBtn{  
+    width:44px;  
+    min-width:44px;  
+    height:44px;  
+    border-radius:14px;  
+    border:1px solid #eee;  
+    background:#fff;  
+    font-size:18px;  
+    font-weight:900;  
+    cursor:pointer;  
+  }  
+  .editBtn:active{transform:scale(0.98)}  
+  
+  /* успех */  
+  .successBox{  
+    margin-top:12px;  
+    border:1px solid #eee;  
+    border-radius:18px;  
+    padding:16px;  
+    background:linear-gradient(180deg,#fff,#fff6f6);  
+    box-shadow:0 8px 22px rgba(0,0,0,.06);  
+  }  
+  .successTitle{  
+    font-size:18px;  
+    font-weight:900;  
+    color:#1b7a2a;  
+    margin:0 0 10px;  
+    text-align:center;  
+  }  
+  .successText{  
+    margin:0;  
+    text-align:center;  
+    line-height:1.45;  
+  }  
+  
+  .btnWA{  
+    background:var(--red);  
+    color:#fff;  
+  }  
+  
+  /* адрес */  
+  .addrToggle{ background:var(--red); color:#fff; }  
+  .addrPanel{  
+    margin-top:12px;  
+    border-radius:16px;  
+    border:1px solid #eee;  
+    padding:14px;  
+    background:#fff;  
+  }  
+  .btn2gis{  
+    display:inline-block;  
+    padding:12px 18px;  
+    border-radius:12px;  
+    border:1px solid var(--red);  
+    color:var(--red);  
+    background:#fff;  
+    text-decoration:none;  
+    font-weight:900;  
+  }  
+  .addrText{  
+    margin-top:10px;  
+    font-size:14px;  
+    line-height:1.45;  
+    white-space:pre-line;  
+    text-align:left;  
+  }  
+  
+  /* промо — заметнее */  
+  .promoBox{  
+    margin-top:16px;  
+    border:1px solid rgba(30,164,79,0.22);  
+    border-radius:18px;  
+    padding:16px;  
+    background:linear-gradient(180deg,#f3fff7,#e9ffef);  
+    text-align:center;  
+    position:relative;  
+    overflow:hidden;  
+  }  
+  .promoBox .glow{  
+    position:absolute;  
+    inset:-60px;  
+    background: radial-gradient(circle at 20% 20%, rgba(30,164,79,0.20), transparent 60%),  
+                radial-gradient(circle at 80% 40%, rgba(30,164,79,0.16), transparent 60%);  
+    filter: blur(0px);  
+    pointer-events:none;  
+  }  
+  .promoBox h3{  
+    margin:0 0 8px;  
+    font-size:17px;  
+    font-weight:900;  
+    position:relative;  
+    z-index:1;  
+  }  
+  .promoBox p{  
+    margin:0 0 12px;  
+    color:#245a33;  
+    position:relative;  
+    z-index:1;  
+  }  
+  .btnPromo{  
+    background: var(--ok);  
+    color:#fff;  
+    font-weight:900;  
+    position:relative;  
+    z-index:1;  
+  }  
+  
+  /* “Что-то ещё?” — скрытный */  
+  .extraToggle{  
+    margin-top:10px;  
+    font-size:12.5px;  
+    color:#555;  
+    font-weight:800;  
+    display:flex;  
+    align-items:center;  
+    gap:8px;  
+    cursor:pointer;  
+    user-select:none;  
+    width:max-content;  
+  }  
+  .dot{  
+    width:6px;height:6px;  
+    background:#9a9a9a;  
+    border-radius:50%;  
+    display:inline-block;  
+  }  
+  
+  /* чекбоксы */  
+  .checkLine{  
+    margin-top:14px;  
+    display:flex;  
+    gap:10px;  
+    align-items:center;  
+    font-weight:900;  
+    color:#222;  
+    user-select:none;  
+  }  
+  .checkLine input{width:18px;height:18px;margin:0}  
+  
+  /* модалки */  
+  .modalOverlay{  
+    position:fixed;  
+    inset:0;  
+    background:rgba(0,0,0,0.45);  
+    display:none;  
+    align-items:center;  
+    justify-content:center;  
+    z-index:10000;  
+    padding:18px;  
+  }  
+  .modalOverlay.show{display:flex}  
+  .modalBox{  
+    width:100%;  
+    max-width:520px;  
+    background:#fff;  
+    border-radius:18px;  
+    padding:16px;  
+    border:1px solid rgba(0,0,0,0.08);  
+    box-shadow:0 14px 40px rgba(0,0,0,0.18);  
+  }  
+  .modalBox h3{  
+    margin:0 0 8px;  
+    font-size:16px;  
+    font-weight:900;  
+    color:#111;  
+  }  
+  .modalBox h3 {
+  text-align: center;
+}
 
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      padding: 6px 2px 12px;
-    }
-
-    .brand{
-      display:flex; flex-direction:column; gap:3px;
-    }
-    .brand .title{
-      font-weight:800;
-      letter-spacing:.2px;
-      font-size: 18px;
-      display:flex;
-      align-items:center;
-      gap:10px;
-    }
-    .pill{
-      font-size:12px;
-      padding:4px 10px;
-      border-radius:999px;
-      border:1px solid var(--stroke);
-      background: rgba(255,255,255,.06);
-      color:var(--muted);
-    }
-    .brand .sub{
-      font-size:13px;
-      color:var(--muted);
-      line-height:1.35;
-    }
-
-    .row{display:flex; gap:10px; align-items:center}
-    .col{display:flex; flex-direction:column; gap:10px}
-    .sp{justify-content:space-between}
-
-    .btn{
-      border:none;
-      color: var(--text);
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.16);
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-weight: 700;
-      cursor:pointer;
-      transition: transform .08s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      user-select:none;
-      box-shadow: 0 10px 26px rgba(0,0,0,.18);
-    }
-    .btn:active{ transform: translateY(1px) scale(.99); }
-    .btn:hover{ background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.24); }
-    .btn.primary{
-      background: linear-gradient(180deg, rgba(201,164,91,.35), rgba(201,164,91,.15));
-      border-color: rgba(201,164,91,.45);
-    }
-    .btn.danger{
-      background: linear-gradient(180deg, rgba(255,77,77,.30), rgba(255,77,77,.14));
-      border-color: rgba(255,77,77,.40);
-    }
-    .btn.good{
-      background: linear-gradient(180deg, rgba(60,255,138,.22), rgba(60,255,138,.10));
-      border-color: rgba(60,255,138,.30);
-    }
-    .btn.small{ padding: 10px 12px; border-radius: 12px; font-weight:700; font-size:13px; }
-    .btn.ghost{ background: transparent; box-shadow:none; }
-    .btn.w100{ width:100%; }
-
-    .field{
-      display:flex; flex-direction:column; gap:8px;
-    }
-    .label{
-      font-size:13px; color:var(--muted);
-      display:flex; align-items:center; justify-content:space-between;
-      gap:10px;
-    }
-    .hint{font-size:12px; color:var(--muted2)}
-    input, select, textarea{
-      width:100%;
-      padding: 12px 12px;
-      border-radius: 14px;
-      background: rgba(0,0,0,.22);
-      border: 1px solid rgba(255,255,255,.18);
-      color: var(--text);
-      outline:none;
-      transition: border-color .2s ease, background .2s ease;
-    }
-    textarea{ min-height: 92px; resize: vertical; }
-    input:focus, textarea:focus, select:focus{
-      border-color: rgba(201,164,91,.55);
-      background: rgba(0,0,0,.28);
-    }
-
-    .tabs{
-      display:flex; gap:8px;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.12);
-      padding: 6px;
-      border-radius: 16px;
-      overflow:auto;
-    }
-    .tab{
-      flex:1;
-      white-space:nowrap;
-      padding:10px 12px;
-      border-radius: 12px;
-      cursor:pointer;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 800;
-    }
-    .tab.active{
-      background: rgba(255,255,255,.10);
-      color: var(--text);
-      border-color: rgba(255,255,255,.16);
-    }
-
-    .hr{
-      height:1px;
-      background: rgba(255,255,255,.12);
-      margin: 12px 0;
-    }
-
-    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
-    @media (max-width: 520px){ .grid2{ grid-template-columns: 1fr; } }
-
-    .list{
-      display:flex; flex-direction:column; gap:10px;
-    }
-    .item{
-      border:1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.06);
-      border-radius: 16px;
-      padding: 12px;
-      display:flex; flex-direction:column; gap:10px;
-    }
-    .item .head{
-      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
-    }
-    .name{
-      font-weight: 900;
-      letter-spacing:.2px;
-      font-size: 15px;
-    }
-    .meta{
-      font-size: 12px; color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .qty{
-      display:flex; align-items:center; gap:10px;
-      justify-content:space-between;
-    }
-    .qty .box{
-      flex:1;
-      display:flex; align-items:center; justify-content:space-between;
-      gap:10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border:1px solid rgba(255,255,255,.14);
-      background: rgba(0,0,0,.22);
-    }
-    .qty .n{
-      font-weight: 900;
-      font-size: 18px;
-      letter-spacing: .4px;
-    }
-    .qty .mini{
-      font-size: 12px;
-      color: var(--muted);
-      margin-top:2px;
-    }
-
-    .chiprow{display:flex; gap:8px; flex-wrap:wrap}
-    .chip{
-      padding: 8px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,.16);
-      background: rgba(255,255,255,.06);
-      color: var(--muted);
-      cursor:pointer;
-      font-weight: 800;
-      font-size: 12px;
-      user-select:none;
-    }
-    .chip.active{
-      color: var(--text);
-      border-color: rgba(201,164,91,.50);
-      background: rgba(201,164,91,.18);
-    }
-
-    .toast{
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 16px;
-      background: rgba(0,0,0,.55);
-      border:1px solid rgba(255,255,255,.16);
-      padding: 10px 12px;
-      border-radius: 14px;
-      color: var(--text);
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      opacity:0;
-      pointer-events:none;
-      transition: opacity .25s ease, transform .25s ease;
-      z-index: 9999;
-      max-width: min(680px, calc(100% - 18px));
-    }
-    .toast.show{
-      opacity:1;
-      transform: translateX(-50%) translateY(-2px);
-    }
-
-    .suggest{
-      position: relative;
-    }
-    .dropdown{
-      position:absolute;
-      top: calc(100% + 8px);
-      left:0;
-      right:0;
-      border-radius: 16px;
-      border:1px solid rgba(255,255,255,.16);
-      background: rgba(15,23,34,.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: var(--shadow);
-      overflow:hidden;
-      z-index: 10;
-    }
-    .dropitem{
-      padding: 10px 12px;
-      cursor:pointer;
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      border-top:1px solid rgba(255,255,255,.08);
-    }
-    .dropitem:first-child{border-top:none}
-    .dropitem:hover{ background: rgba(255,255,255,.07); }
-    .dropname{font-weight:900}
-    .dropmeta{font-size:12px;color:var(--muted)}
-
-    .mono{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 12px;
-      color: rgba(255,255,255,.78);
-      white-space: pre-wrap;
-      word-break: break-word;
-      background: rgba(0,0,0,.22);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 16px;
-      padding: 12px;
-    }
-
-    .dangerNote{
-      border:1px solid rgba(255,77,77,.35);
-      background: rgba(255,77,77,.10);
-      border-radius: 16px;
-      padding: 10px 12px;
-      color: rgba(255,255,255,.86);
-      font-size: 13px;
-      line-height: 1.35;
-    }
-
-    .okNote{
-      border:1px solid rgba(60,255,138,.28);
-      background: rgba(60,255,138,.08);
-      border-radius: 16px;
-      padding: 10px 12px;
-      color: rgba(255,255,255,.86);
-      font-size: 13px;
-      line-height: 1.35;
-    }
-
-    .footerActions{
-      display:flex; gap:10px; flex-wrap:wrap;
-    }
-    .footerActions .btn{ flex:1; min-width: 180px; }
-
-    .hide{display:none !important;}
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <div class="app">
-
-    <!-- LEFT: Auth + User -->
-    <section class="card" id="cardAuth">
-      <div class="topbar">
-        <div class="brand">
-          <div class="title">Mishki.kz • Учёт <span class="pill" id="envPill">Local draft</span></div>
-          <div class="sub">Черновик без сервера. Данные хранятся <b>только в этом браузере</b> (localStorage).</div>
-        </div>
-      </div>
-
-      <div id="firstSetup" class="col hide">
-        <div class="dangerNote">
-          <b>Первый запуск.</b> Создай руководителя. <br>
-          ⚠️ Не используй реальные пароли, если будешь публиковать сайт в интернет.
-        </div>
-
-        <div class="field">
-          <div class="label">Логин руководителя</div>
-          <input id="setupAdminLogin" placeholder="@olzhassuperseller" autocomplete="off" />
-          <div class="hint">Можно с @ или без — мы сохраним как есть.</div>
-        </div>
-        <div class="field">
-          <div class="label">Пароль руководителя</div>
-          <input id="setupAdminPass" placeholder="Придумай пароль" type="password" autocomplete="new-password" />
-        </div>
-        <button class="btn primary w100" id="btnCreateAdmin">Создать руководителя</button>
-
-        <div class="hr"></div>
-        <div class="hint">
-          После создания войди и добавь сотрудников. <br>
-          Позже можно будет перенести на сервер (Supabase) для реальной защитыыы.
-        </div>
-      </div>
-
-      <div id="loginBox" class="col">
-        <div class="tabs" role="tablist" aria-label="Login tabs">
-          <button class="tab active" id="tabLoginLP">Логин + пароль</button>
-          <button class="tab" id="tabLoginPhone">По номеру</button>
-        </div>
-
-        <div id="panelLP" class="col">
-          <div class="field">
-            <div class="label">Логин</div>
-            <input id="inpLogin" placeholder="@логин" autocomplete="username" />
-          </div>
-          <div class="field">
-            <div class="label">Пароль</div>
-            <input id="inpPass" type="password" placeholder="Пароль" autocomplete="current-password" />
-          </div>
-          <button class="btn primary w100" id="btnLogin">Войти</button>
-        </div>
-
-        <div id="panelPhone" class="col hide">
-          <div class="field">
-            <div class="label">Номер телефона</div>
-            <input id="inpPhone" inputmode="numeric" placeholder="7700..." />
-            <div class="hint">Если номер есть в базе — откроется установка логина/пароля (1 раз).</div>
-          </div>
-          <button class="btn primary w100" id="btnPhoneNext">Продолжить</button>
-
-          <div id="phoneEnroll" class="col hide">
-            <div class="okNote">
-              Номер найден ✅ Теперь сотрудник может задать логин/пароль.
-            </div>
-            <div class="field">
-              <div class="label">Новый логин</div>
-              <input id="enrollLogin" placeholder="@username" autocomplete="off" />
-            </div>
-            <div class="field">
-              <div class="label">Новый пароль</div>
-              <input id="enrollPass" type="password" placeholder="Пароль" autocomplete="new-password" />
-            </div>
-            <button class="btn good w100" id="btnEnrollSave">Сохранить и войти</button>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-        <div id="whoami" class="hint">Не авторизован.</div>
-
-        <div class="row sp">
-          <button class="btn small ghost" id="btnExport">Экспорт JSON</button>
-          <button class="btn small danger" id="btnReset">Сбросить локальные данные</button>
-        </div>
-
-        <div class="hint">
-          Экспорт нужен, чтобы перенести базу на сервер позже. <br>
-          Сброс удалит товары/пользователей/историю в этом браузере.
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT: Main area -->
-    <section class="card" id="cardMain">
-      <div class="topbar">
-        <div class="brand">
-          <div class="title" id="mainTitle">Панель</div>
-          <div class="sub" id="mainSub">Войди, чтобы начать.</div>
-        </div>
-        <div class="row">
-          <button class="btn small" id="btnLogout">Выйти</button>
-        </div>
-      </div>
-
-      <div id="locked" class="col">
-        <div class="dangerNote">
-          Вход обязателен. Если это первый запуск — создай руководителя слева.
-        </div>
-      </div>
-
-      <!-- ADMIN -->
-      <div id="adminPanel" class="col hide">
-        <div class="tabs">
-          <button class="tab active" data-admin-tab="products">Товары</button>
-          <button class="tab" data-admin-tab="users">Пользователи</button>
-          <button class="tab" data-admin-tab="history">История</button>
-          <button class="tab" data-admin-tab="settings">Настройки</button>
-        </div>
-
-        <!-- Products -->
-        <div id="adminTabProducts" class="col">
-          <div class="row sp">
-            <div class="hint">Создавай товары, единицы измерения, цвета, лимиты количества.</div>
-            <button class="btn small good" id="btnAddProduct">+ Добавить товар</button>
-          </div>
-          <div id="productList" class="list"></div>
-        </div>
-
-        <!-- Users -->
-        <div id="adminTabUsers" class="col hide">
-          <div class="row sp">
-            <div class="hint">Добавляй сотрудников по логину/паролю или по телефону (для первичной регистрации).</div>
-            <button class="btn small good" id="btnAddUser">+ Добавить</button>
-          </div>
-          <div id="userList" class="list"></div>
-        </div>
-
-        <!-- History -->
-        <div id="adminTabHistory" class="col hide">
-          <div class="grid2">
-            <div class="field">
-              <div class="label">Фильтр по сотруднику</div>
-              <select id="histUserFilter"></select>
-            </div>
-            <div class="field">
-              <div class="label">Фильтр по типу</div>
-              <select id="histTypeFilter">
-                <option value="all">Все</option>
-                <option value="in">Приход</option>
-                <option value="out">Расход</option>
-              </select>
-            </div>
-          </div>
-          <div id="histList" class="list"></div>
-          <div class="row sp">
-            <button class="btn small ghost" id="btnClearHistory">Очистить историю</button>
-          </div>
-        </div>
-
-        <!-- Settings -->
-        <div id="adminTabSettings" class="col hide">
-          <div class="dangerNote">
-            <b>Telegram (черновик):</b> если ты добавишь токен бота и chat_id канала прямо в этот файл и опубликуешь — их могут украсть. <br>
-            Правильно делать отправку через сервер/функцию (позже подключим).
-          </div>
-          <div class="grid2">
-            <div class="field">
-              <div class="label">Telegram Bot Token</div>
-              <input id="tgToken" placeholder="123456:ABC..." />
-              <div class="hint">Хранится локально в этом браузере.</div>
-            </div>
-            <div class="field">
-              <div class="label">Telegram Channel chat_id</div>
-              <input id="tgChatId" placeholder="-1001234567890" />
-              <div class="hint">Обычно для канала начинается с -100...</div>
-            </div>
-          </div>
-          <button class="btn good" id="btnSaveTg">Сохранить Telegram настройки</button>
-
-          <div class="hr"></div>
-          <div class="field">
-            <div class="label">Текст по умолчанию в WhatsApp (куда отправлять)</div>
-            <div class="hint">Мы не можем выбрать чат автоматически. Откроется WhatsApp с текстом, а сотрудник выберет группу.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- STAFF -->
-      <div id="staffPanel" class="col hide">
-        <div class="tabs">
-          <button class="tab active" data-staff-tab="op">Приход/Расход</button>
-          <button class="tab" data-staff-tab="draft">Черновик</button>
-          <button class="tab" data-staff-tab="help">Подсказка</button>
-        </div>
-
-        <!-- Operation -->
-        <div id="staffTabOp" class="col">
-          <div class="grid2">
-            <button class="btn good w100" id="btnModeIn">ПРИХОД</button>
-            <button class="btn danger w100" id="btnModeOut">РАСХОД</button>
-          </div>
-
-          <div class="hr"></div>
-
-          <div class="suggest field">
-            <div class="label">Поиск товара <span class="hint">введи “Б” → подсказки</span></div>
-            <input id="inpSearch" placeholder="Начни печатать..." autocomplete="off" />
-            <div id="dropdown" class="dropdown hide"></div>
-          </div>
-
-          <div class="row sp">
-            <div class="hint">Выбранные позиции</div>
-            <button class="btn small ghost" id="btnClearCart">Очистить</button>
-          </div>
-
-          <div id="cartList" class="list"></div>
-
-          <div class="field">
-            <div class="label">Комментарий (необязательно)</div>
-            <input id="inpComment" placeholder="Например: срочно, пересорт, возврат..." />
-          </div>
-
-          <div class="hr"></div>
-          <div class="row sp">
-            <div class="hint" id="opSummary">Итого позиций: 0</div>
-            <span class="pill" id="opPill">Режим: не выбран</span>
-          </div>
-
-          <div class="footerActions">
-            <button class="btn primary" id="btnGenerate">Сформировать текст</button>
-            <button class="btn good" id="btnSendTg">Отправить в Telegram</button>
-            <button class="btn" id="btnOpenWA">Открыть WhatsApp</button>
-          </div>
-
-          <div class="field">
-            <div class="label">Текст (копируй/проверяй)</div>
-            <div class="mono" id="outText">(пока пусто)</div>
-          </div>
-        </div>
-
-        <!-- Draft -->
-        <div id="staffTabDraft" class="col hide">
-          <div class="okNote">
-            Черновик (корзина + режим) сохраняется автоматически в этом браузере.
-          </div>
-          <button class="btn w100" id="btnLoadDraft">Загрузить черновик</button>
-          <button class="btn danger w100" id="btnDeleteDraft">Удалить черновик</button>
-        </div>
-
-        <!-- Help -->
-        <div id="staffTabHelp" class="col hide">
-          <div class="mono">
-1) Нажми ПРИХОД или РАСХОД
-2) Найди товар через поиск и подсказки
-3) Выбери количество (+ / -) и цвет (если есть)
-4) Нажми “Сформировать текст”
-5) Нажми “Отправить в Telegram” (если настроено) и/или “Открыть WhatsApp”
-          </div>
-        </div>
-      </div>
-
-    </section>
-  </div>
+.modalBox p {
+  margin: 0 0 12px;
+  color: #333;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  white-space: pre-line;
+}  
+  }  
+  .modalActions{display:flex; gap:10px;}  
+  .modalActions button{margin-top:0}  
+  .modalActions .btnMain{flex:1}  
+  .modalActions .btnSecond{flex:1}  
+  
+  /* мелкие поля скрываемые */  
+  .softCard{  
+    margin-top:12px;  
+    padding:12px;  
+    border:1px solid #eee;  
+    border-radius:16px;  
+    background:#fff;  
+  }  
+  
+</style>  </head>  <body>  
+<div class="container">    <!-- TOP BAR: языки + часы работы -->    <div class="topbar">  
+    <div class="lang">  
+      <button class="btnLang active" id="btnRU" type="button">RU</button>  
+     
+      <button class="btnLang" id="btnKAZ" type="button">KAZ</button>  
+    </div>  <div class="worktime">  
+  График работы: 09:00–19:00<br>  
+  г. Алматы, улица Баишева 12      
+  
+  +7(700)202-22-89
 </div>
 
-<div class="toast" id="toast"></div>
+  </div>    <!-- Экран 1: выбор типа -->    <div id="screen-type" class="screen">  
+    <h1>Добрый день!</h1>  
+    <p>Выберите тип вашего заказа:</p>  <button id="btnDelivery" class="typeBtn" type="button">  
+  Доставка  
+  <small>Если ваш заказ оформлен как “Express”</small>  
+</button>  
 
-<script>
-/* =========================
-   Mishki Stock Draft (No server)
-   - Data in localStorage
-   - Admin creates users/products
-   - Staff does IN/OUT operations
-   - Telegram send: optional (local settings)
-   - WhatsApp open with prepared message
-========================= */
+<button id="btnPickup" class="typeBtn" type="button">  
+  Самовывоз  
+  <small>Если вы приедете сами или курьер</small>  
+</button>  
 
-/* ---------- Storage keys ---------- */
-const KEY_DB = "mishki_stock_db_v1";
-const KEY_SESSION = "mishki_stock_session_v1";
-const KEY_DRAFT = "mishki_stock_draft_v1";
-const KEY_TG = "mishki_stock_tg_v1";
+<!-- FAQ -->  
+<div style="margin-top:16px">  
+  <button id="faqToggle" class="btnSecond" type="button" style="text-align:left">  
+    Вопросы и ответы 🔸
+  </button>  
 
-/* ---------- Helpers ---------- */
-const $ = (id) => document.getElementById(id);
-const now = () => new Date();
-const pad2 = (n) => String(n).padStart(2,"0");
-function fmtDT(d){
-  return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  <div id="faqBox" class="softCard hidden">  
+    <!-- 10 вопросов (можешь менять текст) -->  
+    <div class="faqItem"><div style="font-weight:900">1) Как узнать номер своего заказа?</div><div style="color:#555;margin-top:4px">Номер заказа указан в Kaspi.kz в деталях заказа, оно состоит из 9 цифр и обычно наверху написано.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">2) Номер не подходит, что делать?</div><div style="color:#555;margin-top:4px">Значит вы написали ошибочно либо повторно, проверьте что это не номер телефона и прочтите выше чтобы понять где находится ваш номер заказа.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">3) До скольки принимаете заказы?</div><div style="color:#555;margin-top:4px">Заказы принимают до 19:00 часов если ваш заказ с доставкой, а если самовывоз, принимается в день в день только если ваш заказ оформлен до 18:00. После оформления сразу напишите нам на What's App</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">4) Есть ли бесплатная открытка?</div><div style="color:#555;margin-top:4px">Да, одна открытка бесплатно к заказу.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">5) Можно ли подписать открытку самому?</div><div style="color:#555;margin-top:4px">Да. Отметьте “Приложить пустую открытку” — и мы приложим пустую открытку к вашему заказу, после получения можете собственноручно написать желаемый текст.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">6) Можно ли отправить курьера?</div><div style="color:#555;margin-top:4px">Да. В самовывозе отметьте “Отправлю курьера” и после того как ваш заказ будет готова вставьте ссылку на курьера в поле для ссылки в конце после отправки данных в магазин.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">7) Что писать в комментариях?</div><div style="color:#555;margin-top:4px">Любые уточнения: “Доступен(на) только по WhatsApp”, “Домофон не работает” и т.д.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">8) Почему нельзя отправлять ночью данные здесь?</div><div style="color:#555;margin-top:4px">Чтобы не потерять данные и не пропустить заявки утром. Иначе ровно в 00:00 все чаты и группы магазина очищаются автоматически, и мы не увидим ваши данные.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">9) Можно ли изменить время и адрес доставки?</div><div style="color:#555;margin-top:4px">К сожалению нет, доставка осуществляется со стороны kaspi.kz и по этой причине мы не можем менять время либо адрес доставки. Для этого нужно отменить заказ и оформить заново с правильным адресом и удобным временем если курьер не забрал ваш заказ на доставку.</div></div>  
+    <div class="faqItem"><div style="font-weight:900;margin-top:10px">10) Данные отправились, что дальше?</div><div style="color:#555;margin-top:4px">Далее магазин увидеть ваши данные и обработают. Вы можете продублировать в WhatsApp либо вставить ссылку на курьера в случае если у вас тип заказа "Самовывоз" и вы хотите отправить курьера .</div></div>  
+     <div class="faqItem"><div style="font-weight:900;margin-top:10px">11) Можете по быстрее отправить курьера?</div><div style="color:#555;margin-top:4px">Магазин всегда старается быстро и красиво оформить ваш заказ в свежем виде, но так как курьеров не мы отправляем к вам, мы сделаем все возможное от нас. Hо, в большинстве случаев это зависит со стороны kaspi.kz. После того как у нас заберут ваш заказ, вы получите уведомление о том что вам заказ в пути, после можете его отслеживать курьера в приложении Яндекс Go.</div></div> 
+      <div class="faqItem"><div style="font-weight:900;margin-top:10px">12) Будет ли свежим мой заказ?</div><div style="color:#555;margin-top:4px">Ваш заказ будет только готовится после оформления заказа. Мы некогда не продаем за ранее готовые боксы так как у них есть сроки годности. (6-8 часов с момента изготовления) </div></div>  
+  </div>  
+</div>
+
+  </div>    <!-- Экран 2: форма -->    <div id="screen-form" class="screen hidden">  
+    <h1 id="formTitle">Заполните данные</h1>  <label for="order">Номер заказа</label>  
+<input id="order" inputmode="numeric" placeholder="793342521" />  
+<div class="hint">Номер заказа: 9 цифр, начинается с 793+.</div>  
+<div id="orderErr" class="error"></div>  
+
+<!-- ДОСТАВКА -->  
+<div id="block-delivery" class="hidden">  
+  <label for="wishDelivery">Текст для открытки</label>  
+  <textarea id="wishDelivery" maxlength="150" placeholder="Например: С Днём Рождения!"></textarea>  
+  <div class="hint">Обязательное поле (до 150 символов).</div>  
+
+  <!-- Подпишу сам(а) для доставки -->  
+  <div class="checkLine">  
+    <input id="selfSignDelivery" type="checkbox">  
+    <div>Приложите пустую открытку</div>  
+  </div>  
+
+  <!-- скрытный доп. блок -->  
+  <div class="extraToggle" id="toggleExtraDelivery">  
+    <span>Что-то ещё?</span><span class="dot"></span>  
+  </div>  
+  <div id="extraDeliveryWrap" class="hidden">  
+    <label for="extraDelivery">Комментарий (необязательно)</label>  
+    <textarea id="extraDelivery" maxlength="90" placeholder="Например: Позвоните мне по WhatsApp..."></textarea>  
+  </div>  
+</div>  
+
+<!-- САМОВЫВОЗ -->  
+<div id="block-pickup" class="hidden">  
+  <label>Вариант самовывоза</label>  
+
+  <div class="checkLine">  
+    <input id="courierCheck" type="checkbox">  
+    <div>Отправлю курьера</div>  
+  </div>  
+  <div class="hint">Если отмечено — “Ваш вариант” исчезнет, выбирайте время кнопками.</div>  
+
+  <label style="margin-top:14px">Выберите время:</label>  
+
+  <!-- ряд 1: быстро -->  
+  <div class="timeRow" id="quickRow1">  
+    <button class="timeBtn" type="button" data-mode="relative" data-value="45 минут">45 минут</button>  
+    <button class="timeBtn" type="button" data-mode="relative" data-value="1 час">1 час</button>  
+    <button class="timeBtn" type="button" data-mode="relative" data-value="2 часа">2 часа</button>  
+  </div>  
+
+  <!-- ряд 2: часы (10:00–19:00 = 2 ряда по 5) -->
+<div class="timeRow grid" id="quickRow2" style="margin-top:10px">
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="10:00">10:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="11:00">11:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="12:00">12:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="13:00">13:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="14:00">14:00</button>
+
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="15:00">15:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="16:00">16:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="17:00">17:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="18:00">18:00</button>
+  <button class="timeBtn timeBtn--sm" type="button" data-mode="clock" data-value="19:00">19:00</button>
+</div>
+
+  <div class="hint" id="timeHint">Можно выбрать кнопкой выше. Для “Я приеду” можно также написать свой вариант.</div>  
+  
+  <!-- Ваш вариант (только если НЕ курьер) -->  
+  <div id="pickupCustomWrap">  
+    <label for="pickupTime">Ваш вариант</label>  
+    <input id="pickupTime" maxlength="20" placeholder="Например: к 17:00 буду" />  
+  </div>  
+
+  <!-- приедет другой человек (чекбокс + поле) -->  
+  <div class="checkLine" style="margin-top:14px">  
+    <input id="personCheck" type="checkbox">  
+    <div>Приедет другой человек</div>  
+  </div>  
+
+  <div id="pickupPersonWrap" class="hidden">  
+    <label for="pickupPerson">Кто приедет?</label>  
+    <input id="pickupPerson" maxlength="20" placeholder="Ваше доверенное лицо" />  
+  </div>  
+
+  <!-- открытка (в самовывозе скрыта в доп. блоке) -->  
+  <div class="checkLine" style="margin-top:14px">  
+    <input id="selfSignPickup" type="checkbox">  
+    <div>Приложите пустую открытку</div>  
+  </div>  
+
+  <div class="extraToggle" id="toggleExtraPickup">  
+    <span>Что-то ещё?</span><span class="dot"></span>  
+  </div>  
+
+  <div id="extraPickupWrap" class="hidden">  
+    <label for="wishPickup">Текст для открытки (необязательно)</label>  
+    <textarea id="wishPickup" maxlength="150" placeholder="Если нужна открытка — напишите текст"></textarea>  
+
+    <label for="extraPickup">Комментарий (необязательно)</label>  
+    <textarea id="extraPickup" maxlength="90" placeholder="Например: Позвоните мне по WhatsApp..."></textarea>  
+  </div>  
+</div>  
+
+<button id="btnToConfirm" class="btnMain" type="button">Продолжить</button>  
+<button id="btnBackToType" class="btnSecond" type="button">Назад</button>
+
+  </div>    <!-- Экран 3: подтверждение -->    <div id="screen-confirm" class="screen hidden">  
+    <h1>Проверьте данные</h1>  
+    <p>Пожалуйста, проверьте — всё ли указано верно.</p>  <div id="confirmList"></div>  
+
+<button id="btnSend" class="btnMain" type="button">Отправить в магазин</button>  
+<button id="btnBackToForm" class="btnSecond" type="button">Назад</button>
+
+  </div>    <!-- Экран 4: успех -->    <div id="screen-success" class="screen hidden">  
+    <h1>Готово!</h1>  <div class="successBox">  
+  <div class="successTitle">✅ Заказ отправлен</div>  
+  <p class="successText" id="successText"></p>  
+
+  <button id="btnWA" class="btnWA" type="button">Продублировать в WhatsApp</button>  
+
+  <!-- Адрес (только самовывоз) -->  
+  <div id="pickupAfter" class="hidden">  
+    <button id="btnAddr" class="addrToggle" type="button">Наш адрес</button>  
+    <div id="addrPanel" class="addrPanel hidden">  
+      <a id="btn2gis" class="btn2gis" target="_blank" rel="noopener">Открыть в 2GIS</a>  
+      <div id="addrText" class="addrText"></div>  
+    </div>  
+  </div>  
+
+  <!-- Промо -->  
+  <div class="promoBox" id="promoBox">  
+    <div class="glow"></div>  
+    <h3>🎁 Поздравляем!</h3>  
+    <p>У вас есть шанс получить ещё один набор из клубники в шоколаде. Вы с нами?</p>  
+    <button id="btnPromo" class="btnPromo" type="button">Да, получить</button>  
+  </div>  
+</div>
+
+  </div>  </div>  <!-- ====== МОДАЛКИ ====== -->  <div id="modal" class="modalOverlay">  
+  <div class="modalBox">  
+    <h3 id="modalTitle">Сообщение</h3>  
+    <p id="modalText"></p>  <div id="modalExtra" class="hidden" style="margin-top:10px">  
+  <label class="checkLine" style="margin-top:0">  
+    <input id="modalCheckbox" type="checkbox">  
+    <div id="modalCheckboxLabel">Приложите пустую открытку</div>  
+  </label>  
+  <div class="hint" id="modalHint" style="margin-top:8px"></div>  
+</div>  
+
+<div class="modalActions">  
+  <button id="modalOk" class="btnMain" type="button">Mishki.kz</button>  
+  <button id="modalCancel" class="btnSecond hidden" type="button">Отмена</button>  
+</div>
+
+  </div>  
+</div>  <script>  
+/* ===================== НАСТРОЙКИ ===================== */  
+/* ⚠️ Вставь сюда свои значения */  
+const BOT_TOKEN = "8264155388:AAH2q9-YlD5AJmm6GorKvivG7cGl2N4N7Wg";  
+const CHAT_ID   = "-1002973925647";  
+  
+const SHOP_WA_NUMBER = "77002022289";  
+const PROMO_BOT = "mishki_kz_bot";  
+
+const LOCK_PAGE_WITH_MODAL = true; // 🔒 блокируем страницу
+  
+const PICKUP_2GIS_URL = "https://2gis.kz/almaty/geo/9430047374967886/76.958960,43.266119";  
+const PICKUP_ADDRESS_TEXT =  
+`Наш адрес: Баишева 12  
+(По приезжу если вам трудно нас найти, напишите слово "Адрес" на What's App. `;  
+  
+const LS_USED_ORDERS_KEY = "mishki_used_orders_v1";  
+  
+/* ===================== СНЕГ ===================== */  
+(function startSnow(){  
+  const flakesCount = 34;  
+  for(let i=0;i<flakesCount;i++){  
+    const el = document.createElement("div");  
+    el.className = "snowflake";  
+    el.textContent = ["❄","✻","✼"][Math.floor(Math.random()*3)];  
+    el.style.left = (Math.random()*100) + "vw";  
+    el.style.fontSize = (10 + Math.random()*14) + "px";  
+    el.style.animationDuration = (6 + Math.random()*7) + "s";  
+    el.style.opacity = (0.55 + Math.random()*0.45);  
+    el.style.transform = `translateY(-20px)`;  
+    el.style.animationDelay = (-Math.random()*10) + "s";  
+    document.body.appendChild(el);  
+  }  
+})();  
+  
+/* ===================== ЭКРАНЫ ===================== */  
+const sType = document.getElementById("screen-type");  
+const sForm = document.getElementById("screen-form");  
+const sConfirm = document.getElementById("screen-confirm");  
+const sSuccess = document.getElementById("screen-success");  
+  
+function showScreen(el){  
+  [sType, sForm, sConfirm, sSuccess].forEach(x=>x.classList.add("hidden"));  
+  el.classList.remove("hidden");  
+  window.scrollTo({top:0, behavior:"smooth"});  
+}  
+  
+/* ===================== ЭЛЕМЕНТЫ ===================== */  
+const btnDelivery = document.getElementById("btnDelivery");  
+const btnPickup = document.getElementById("btnPickup");  
+const faqToggle = document.getElementById("faqToggle");  
+const faqBox = document.getElementById("faqBox");  
+  
+const formTitle = document.getElementById("formTitle");  
+const order = document.getElementById("order");  
+const orderErr = document.getElementById("orderErr");  
+  
+const blockDelivery = document.getElementById("block-delivery");  
+const wishDelivery = document.getElementById("wishDelivery");  
+const selfSignDelivery = document.getElementById("selfSignDelivery");  
+const toggleExtraDelivery = document.getElementById("toggleExtraDelivery");  
+const extraDeliveryWrap = document.getElementById("extraDeliveryWrap");  
+const extraDelivery = document.getElementById("extraDelivery");  
+  
+const blockPickup = document.getElementById("block-pickup");  
+const pickupCustomWrap = document.getElementById("pickupCustomWrap");  
+const pickupTime = document.getElementById("pickupTime");  
+const courierCheck = document.getElementById("courierCheck");  
+const personCheck = document.getElementById("personCheck");  
+const pickupPersonWrap = document.getElementById("pickupPersonWrap");  
+const pickupPerson = document.getElementById("pickupPerson");  
+const selfSignPickup = document.getElementById("selfSignPickup");  
+const toggleExtraPickup = document.getElementById("toggleExtraPickup");  
+const extraPickupWrap = document.getElementById("extraPickupWrap");  
+const wishPickup = document.getElementById("wishPickup");  
+const extraPickup = document.getElementById("extraPickup");  
+  
+const timeHint = document.getElementById("timeHint");  
+const quickBtns = Array.from(document.querySelectorAll(".timeBtn"));  
+  
+const btnToConfirm = document.getElementById("btnToConfirm");  
+const btnBackToType = document.getElementById("btnBackToType");  
+const btnBackToForm = document.getElementById("btnBackToForm");  
+const btnSend = document.getElementById("btnSend");  
+  
+const confirmList = document.getElementById("confirmList");  
+  
+const successText = document.getElementById("successText");  
+const btnWA = document.getElementById("btnWA");  
+const pickupAfter = document.getElementById("pickupAfter");  
+const btnAddr = document.getElementById("btnAddr");  
+const addrPanel = document.getElementById("addrPanel");  
+const btn2gis = document.getElementById("btn2gis");  
+const addrText = document.getElementById("addrText");  
+const btnPromo = document.getElementById("btnPromo");  
+  
+/* модалка */  
+const modal = document.getElementById("modal");  
+const modalTitle = document.getElementById("modalTitle");  
+const modalText = document.getElementById("modalText");  
+const modalOk = document.getElementById("modalOk");  
+const modalCancel = document.getElementById("modalCancel");  
+const modalExtra = document.getElementById("modalExtra");  
+const modalCheckbox = document.getElementById("modalCheckbox");  
+const modalCheckboxLabel = document.getElementById("modalCheckboxLabel");  
+const modalHint = document.getElementById("modalHint");  
+  
+/* языки */  
+const btnRU = document.getElementById("btnRU");  
+const btnKAZ = document.getElementById("btnKAZ");  
+  
+/* ===================== СОСТОЯНИЕ ===================== */  
+let orderType = "";          // "delivery" | "pickup"  
+let selectedQuick = "";      // значение кнопки ("45 минут"/"1 час"/"2 часа"/"11:00"...)  
+let selectedMode = "";       // "relative" | "clock"  
+let extraDelOpen = false;  
+let extraPickOpen = false;  
+  
+/* подсказка про открытку показывается 1 раз на сессию */  
+let cardHintShownDelivery = false;  
+let cardHintShownPickup = false;  
+  
+/* ===================== USED ORDERS ===================== */  
+function getUsedOrders(){  
+  try{  
+    const raw = localStorage.getItem(LS_USED_ORDERS_KEY);  
+    const arr = raw ? JSON.parse(raw) : [];  
+    return Array.isArray(arr) ? arr : [];  
+  } catch { return []; }  
+}  
+function isOrderUsed(v){ return getUsedOrders().includes(v); }  
+function addUsedOrder(v){  
+  const used = getUsedOrders();  
+  if(!used.includes(v)){  
+    used.push(v);  
+    localStorage.setItem(LS_USED_ORDERS_KEY, JSON.stringify(used));  
+  }  
+}  
+  
+/* ===================== ВРЕМЯ / БЛОКИРОВКА ===================== */  
+function nowLocal(){  
+  return new Date();  
+}  
+  
+/* ✅ Блокировку по времени отключили */
+function isBlockedByTime() {
+  return false;
 }
-function toast(msg){
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  setTimeout(()=> el.classList.remove("show"), 2200);
-}
-function safeParse(json, fallback){
-  try{ return JSON.parse(json) ?? fallback; }catch(e){ return fallback; }
-}
-function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
-function uid(prefix="id"){
-  return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
-}
-function normLogin(s){
-  return (s||"").trim();
-}
-function normPhone(s){
-  return (s||"").replace(/\D/g,"").trim();
+  
+/* ===================== МОДАЛКА API ===================== */  
+function openModal({title, text, showCheckbox=false, checkboxLabel="", checkboxValue=false, hint="", showCancel=false}){  
+  modalTitle.textContent = title || "Сообщение";  
+  modalText.textContent = text || "";  
+  
+  modalExtra.classList.toggle("hidden", !showCheckbox);  
+  modalCheckbox.checked = !!checkboxValue;  
+  modalCheckboxLabel.textContent = checkboxLabel || "Подпишу сам(а)";  
+  modalHint.textContent = hint || "";  
+  
+  modalCancel.classList.toggle("hidden", !showCancel);  
+  
+  modal.classList.add("show");  
+}  
+function closeModal(){
+  if (LOCK_PAGE_WITH_MODAL) return; // ⛔ не закрываем
+  modal.classList.remove("show");
 }
 
-/* ---------- DB schema ---------- */
-function defaultDB(){
-  return {
-    version: 1,
-    createdAt: now().toISOString(),
-    users: [
-      // will be created in first setup
-    ],
-    products: [
-      // demo products can be inserted after first admin create
-    ],
-    transactions: [
-      // {id, type:'in'|'out', userId, dt, comment, items:[{productId, name, unit, qty, color}]}
-    ]
-  };
-}
+modalOk.addEventListener("click", ()=> closeModal());
+modalCancel.addEventListener("click", ()=> closeModal());
+  
+/* ===================== ЯЗЫКИ ===================== */  
+btnKAZ.addEventListener("click", ()=>{  
+  openModal({  
+    title:"KAZ",  
+    text:"Ведутся работы на данном этапе и скоро обязательно добавим возможность выбрать казахский язык. Извините за предоставленные неудобства."  
+  });  
+});  
+  
+/* ===================== FAQ ===================== */  
+faqToggle.addEventListener("click", ()=>{  
+  faqBox.classList.toggle("hidden");  
+});  
+  
+/* ===================== VALIDATION ===================== */  
+function setOrderError(msg){  
+  if(msg){  
+    orderErr.textContent = msg;  
+    orderErr.classList.add("show");  
+    order.classList.remove("valid");  
+  }else{  
+    orderErr.textContent = "";  
+    orderErr.classList.remove("show");  
+  }  
+}  
+  
+function normalizeOrder(){  
+  order.value = order.value.replace(/\D/g,"").slice(0,9);  
+}  
+  
+function isOrderValid(v){  
+  if(!/^\d{9}$/.test(v)) return false;  
+  const first3 = parseInt(v.slice(0,3),10);  
+  return first3 >= 793;  
+}  
+  
+function markValidity(){  
+  // номер  
+  const o = order.value.trim();  
+  if(isOrderValid(o) && !isOrderUsed(o)) order.classList.add("valid");  
+  else order.classList.remove("valid");  
+  
+  // доставка: текст или selfSign  
+  if(orderType==="delivery"){  
+    const can = (selfSignDelivery.checked || wishDelivery.value.trim().length>0);  
+    if(can) wishDelivery.classList.add("valid"); else wishDelivery.classList.remove("valid");  
+  }  
+  
+  // самовывоз: время  
+  if(orderType==="pickup"){  
+    const t = getPickupTimeForSend().trim();  
+    if(t) pickupTime.classList.add("valid"); else pickupTime.classList.remove("valid");  
+  }  
+}  
+  
+function validateForm(){  
+  const o = order.value.trim();  
+  
+  // ночью: запрет отправки/перехода  
+  if(isBlockedByTime()){  
+    setOrderError("");  
+    return false;  
+  }  
+  
+  if(o.length === 0){  
+    setOrderError("");  
+    return false;  
+  }  
+  
+  if(o.length < 9){  
+    setOrderError("");  
+    return false;  
+  }  
+  
+  if(!isOrderValid(o)){  
+    setOrderError("Номер заказа должен быть из 9 цифр и начинаться с 793+ (пример: 793342521).");  
+    return false;  
+  }  
+  
+  if(isOrderUsed(o)){  
+    setOrderError("Этот номер заказа уже был отправлен ранее. Проверьте номер в Kaspi.kz.");  
+    return false;  
+  }  
+  
+  setOrderError("");  
+  
+  if(orderType === "delivery"){  
+    // вариант A: если selfSign отмечен — текст игнорируем, но форма валидна  
+    if(selfSignDelivery.checked) return true;  
+    if(wishDelivery.value.trim().length === 0) return false;  
+    return true;  
+  }  
+  
+  if(orderType === "pickup"){  
+    // время должно быть  
+    const time = getPickupTimeForSend().trim();  
+    if(!time) return false;  
+  
+    // если курьер отмечен — обязателен selectedQuick (кнопка)  
+    if(courierCheck.checked && !selectedQuick) return false;  
+  
+    return true;  
+  }  
+  
+  return false;  
+}  
+  
+/* ===================== TYPE SELECT ===================== */  
+function setType(type){  
+  orderType = type;  
+  
+  btnDelivery.classList.toggle("active", type==="delivery");  
+  btnPickup.classList.toggle("active", type==="pickup");  
+  
+  // показать нужные блоки  
+  if(type==="delivery"){  
+    formTitle.textContent = "Доставка";  
+    blockDelivery.classList.remove("hidden");  
+    blockPickup.classList.add("hidden");  
+  }else{  
+    formTitle.textContent = "Самовывоз";  
+    blockPickup.classList.remove("hidden");  
+    blockDelivery.classList.add("hidden");  
+  }  
+  
+  showScreen(sForm);
+syncAfter19PickupUI();
+markValidity();  
+}  
+  
+btnDelivery.addEventListener("click", ()=>setType("delivery"));  
+btnPickup.addEventListener("click", ()=>setType("pickup"));  
+  
+btnBackToType.addEventListener("click", ()=> showScreen(sType));  
+btnBackToForm.addEventListener("click", ()=> showScreen(sForm));  
+  
+/* ===================== ДОП. БЛОКИ ===================== */  
+toggleExtraDelivery.addEventListener("click", ()=>{  
+  extraDelOpen = !extraDelOpen;  
+  extraDeliveryWrap.classList.toggle("hidden", !extraDelOpen);  
+});  
+  
+toggleExtraPickup.addEventListener("click", ()=>{  
+  extraPickOpen = !extraPickOpen;  
+  extraPickupWrap.classList.toggle("hidden", !extraPickOpen);  
+});  
+  
+/* ===================== ПРИЕДЕТ ДРУГОЙ ЧЕЛОВЕК ===================== */  
+personCheck.addEventListener("change", ()=>{  
+  const checked = personCheck.checked;
 
-function loadDB(){
-  const raw = localStorage.getItem(KEY_DB);
-  if(!raw) return defaultDB();
-  const db = safeParse(raw, defaultDB());
-  if(!db || typeof db !== "object") return defaultDB();
-  if(!Array.isArray(db.users)) db.users = [];
-  if(!Array.isArray(db.products)) db.products = [];
-  if(!Array.isArray(db.transactions)) db.transactions = [];
-  return db;
-}
-function saveDB(db){
-  localStorage.setItem(KEY_DB, JSON.stringify(db));
-}
+  // показываем/скрываем поле
+  pickupPersonWrap.classList.toggle("hidden", !checked);
 
-function loadSession(){
-  return safeParse(localStorage.getItem(KEY_SESSION), null);
-}
-function saveSession(sess){
-  localStorage.setItem(KEY_SESSION, JSON.stringify(sess));
-}
-function clearSession(){
-  localStorage.removeItem(KEY_SESSION);
-}
-
-function loadTg(){
-  return safeParse(localStorage.getItem(KEY_TG), { token:"", chatId:"" });
-}
-function saveTg(obj){
-  localStorage.setItem(KEY_TG, JSON.stringify(obj));
-}
-
-/* ---------- App state ---------- */
-let db = loadDB();
-let session = loadSession(); // {userId}
-let currentUser = null;      // resolved user object
-
-let staffMode = null;        // 'in'|'out'
-let cart = [];               // [{productId, qty, color}]
-let currentText = "";
-
-/* ---------- First setup ---------- */
-function hasAdmin(){
-  return db.users.some(u => u.role === "admin");
-}
-
-function ensureDemoProducts(){
-  // Add demo items only if no products
-  if(db.products.length) return;
-  db.products.push(
-    {
-      id: uid("p"),
-      name: "Бантик",
-      unit: "шт",
-      qtyMin: 1,
-      qtyMax: 300,
-      colors: ["красный","розовый","черный","белый"],
-      active: true
-    },
-    {
-      id: uid("p"),
-      name: "Коробка",
-      unit: "шт",
-      qtyMin: 1,
-      qtyMax: 300,
-      colors: ["красный","розовый","черный","белый"],
-      active: true
-    },
-    {
-      id: uid("p"),
-      name: "Шпажка",
-      unit: "коробка",
-      qtyMin: 1,
-      qtyMax: 2,
-      colors: [],
-      active: true
-    }
-  );
-  saveDB(db);
-}
-
-/* ---------- Auth UI ---------- */
-function setAuthUI(){
-  const firstSetup = $("firstSetup");
-  const loginBox = $("loginBox");
-  if(!hasAdmin()){
-    firstSetup.classList.remove("hide");
-    loginBox.classList.add("hide");
-  } else {
-    firstSetup.classList.add("hide");
-    loginBox.classList.remove("hide");
-  }
-}
-
-function resolveUser(){
-  session = loadSession();
-  if(!session || !session.userId){
-    currentUser = null;
+  if(!checked){
+    pickupPerson.value = "";
+    markValidity();
     return;
   }
-  currentUser = db.users.find(u => u.id === session.userId) || null;
-  if(!currentUser){
-    clearSession();
-    session = null;
+
+  // ✅ ВСПЛЫВАШКА-ПОДСКАЗКА
+  openModal({
+    title: "Подсказка",
+    text:
+`Эту галочку ставьте только если за заказом приедет другой человек (не вы).
+Если вы приедете сами или отправите курьера — галочку ставить НЕ нужно.
+
+Поле ниже необязательное, но если укажете имя/кто приедет — нам будет проще выдать заказ.`
+  });
+
+  markValidity();
+});
+  
+/* ===================== ОТКРЫТКА: ПОДСКАЗКА 1 РАЗ ===================== */  
+function maybeShowCardHint(which){  
+  // which: "delivery" | "pickup"  
+  if(which==="delivery"){  
+    if(cardHintShownDelivery) return;  
+    cardHintShownDelivery = true;  
+  
+    openModal({  
+      title:"Открытка бесплатно",  
+      text:"К вашему заказу прилагается одна открытка бесплатно. Мы можем отправить вам вместе с заказом пустую открытку, чтобы вы сами могли её подписать.",  
+      showCheckbox:true,  
+      checkboxLabel:"Подпишу сам(а) — положите пустую открытку",  
+      checkboxValue:selfSignDelivery.checked,  
+      hint:"Если вы поставите галочку, текст открытки будет проигнорирован, а мы приложим пустую открытку."  
+    });  
+  
+    // синхронизация чекбокса модалки -> доставка
+    modalCheckbox.onchange = () => {
+      selfSignDelivery.checked = !!modalCheckbox.checked;
+
+      // вариант A: если поставил "подпишу сам(а)" — текст открытки игнорируем (можно не очищать, но мы уберём чтобы не путало)
+      if(selfSignDelivery.checked){
+        wishDelivery.value = "";
+      }
+      markValidity();
+    };
   }
-}
 
-/* ---------- Main UI switching ---------- */
-function showLocked(){
-  $("locked").classList.remove("hide");
-  $("adminPanel").classList.add("hide");
-  $("staffPanel").classList.add("hide");
-  $("mainTitle").textContent = "Панель";
-  $("mainSub").textContent = "Войди, чтобы начать.";
-}
+  if(which==="pickup"){
+    if(cardHintShownPickup) return;
+    cardHintShownPickup = true;
 
-function showAdmin(){
-  $("locked").classList.add("hide");
-  $("adminPanel").classList.remove("hide");
-  $("staffPanel").classList.add("hide");
-  $("mainTitle").textContent = "Руководитель • Управление";
-  $("mainSub").textContent = "Товары, пользователи, история, настройки.";
-  renderAdminProducts();
-  renderAdminUsers();
-  renderHistory();
-  renderHistoryFilters();
-  syncTgFields();
-}
-
-function showStaff(){
-  $("locked").classList.add("hide");
-  $("adminPanel").classList.add("hide");
-  $("staffPanel").classList.remove("hide");
-  $("mainTitle").textContent = "Сотрудник • Учёт";
-  $("mainSub").textContent = "Приход / Расход, поиск товаров, отправка отчёта.";
-  renderCart();
-  updateModeUI();
-  updateOutput();
-}
-
-function refreshWhoami(){
-  if(!currentUser){
-    $("whoami").textContent = "Не авторизован.";
-    return;
-  }
-  $("whoami").textContent = `Вход: ${currentUser.name} (${currentUser.role === "admin" ? "руководитель" : "сотрудник"})`;
-}
-
-function refreshApp(){
-  db = loadDB();
-  resolveUser();
-  setAuthUI();
-  refreshWhoami();
-
-  if(!currentUser){
-    showLocked();
-    return;
-  }
-  if(currentUser.role === "admin") showAdmin();
-  else showStaff();
-}
-
-/* ---------- Tabs ---------- */
-function initTabs(){
-  // login tabs
-  $("tabLoginLP").onclick = () => {
-    $("tabLoginLP").classList.add("active");
-    $("tabLoginPhone").classList.remove("active");
-    $("panelLP").classList.remove("hide");
-    $("panelPhone").classList.add("hide");
-  };
-  $("tabLoginPhone").onclick = () => {
-    $("tabLoginPhone").classList.add("active");
-    $("tabLoginLP").classList.remove("active");
-    $("panelPhone").classList.remove("hide");
-    $("panelLP").classList.add("hide");
-  };
-
-  // admin tabs
-  document.querySelectorAll("[data-admin-tab]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.remove("active"));
-      btn.classList.add("active");
-      const t = btn.getAttribute("data-admin-tab");
-      $("adminTabProducts").classList.toggle("hide", t !== "products");
-      $("adminTabUsers").classList.toggle("hide", t !== "users");
-      $("adminTabHistory").classList.toggle("hide", t !== "history");
-      $("adminTabSettings").classList.toggle("hide", t !== "settings");
+    openModal({
+      title:"Открытка бесплатно",
+      text:"К вашему заказу прилагается одна открытка бесплатно. По приезду вы можете подписать её сами. Если хотите — отметьте «Подпишу сам(а)», и мы приложим пустую открытку.",
+      showCheckbox:true,
+      checkboxLabel:"Подпишу сам(а) — приложить пустую открытку",
+      checkboxValue:selfSignPickup.checked,
+      hint:"Если вы поставите галочку, текст открытки будет проигнорирован, а мы приложим пустую открытку."
     });
-  });
 
-  // staff tabs
-  document.querySelectorAll("[data-staff-tab]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      document.querySelectorAll("[data-staff-tab]").forEach(b=>b.classList.remove("active"));
-      btn.classList.add("active");
-      const t = btn.getAttribute("data-staff-tab");
-      $("staffTabOp").classList.toggle("hide", t !== "op");
-      $("staffTabDraft").classList.toggle("hide", t !== "draft");
-      $("staffTabHelp").classList.toggle("hide", t !== "help");
-    });
-  });
-}
+    // синхронизация чекбокса модалки -> самовывоз
+    modalCheckbox.onchange = () => {
+      selfSignPickup.checked = !!modalCheckbox.checked;
 
-/* ---------- Create admin ---------- */
-$("btnCreateAdmin").addEventListener("click", ()=>{
-  const login = normLogin($("setupAdminLogin").value);
-  const pass = $("setupAdminPass").value || "";
-  if(login.length < 2){ toast("Введите логин руководителя"); return; }
-  if(pass.length < 4){ toast("Пароль минимум 4 символа"); return; }
-
-  if(hasAdmin()){
-    toast("Руководитель уже создан");
-    setAuthUI();
-    return;
-  }
-
-  const user = {
-    id: uid("u"),
-    role: "admin",
-    name: "Руководитель",
-    login,
-    pass,      // ⚠️ local only. not secure for publication
-    phone: ""
-  };
-  db.users.push(user);
-  saveDB(db);
-
-  ensureDemoProducts();
-
-  toast("Руководитель создан. Теперь войдите.");
-  $("setupAdminLogin").value = "";
-  $("setupAdminPass").value = "";
-  setAuthUI();
-});
-
-/* ---------- Login (login+pass) ---------- */
-$("btnLogin").addEventListener("click", ()=>{
-  const login = normLogin($("inpLogin").value);
-  const pass = $("inpPass").value || "";
-  const u = db.users.find(x => x.login === login && x.pass === pass);
-  if(!u){ toast("Неверный логин или пароль"); return; }
-  saveSession({ userId: u.id });
-  $("inpPass").value = "";
-  $("inpLogin").value = "";
-  toast("Вход выполнен");
-  refreshApp();
-});
-
-/* ---------- Login (phone flow) ---------- */
-$("btnPhoneNext").addEventListener("click", ()=>{
-  const phone = normPhone($("inpPhone").value);
-  if(phone.length < 10){ toast("Введите номер телефона"); return; }
-
-  // Find user by phone
-  const u = db.users.find(x => normPhone(x.phone) === phone);
-  if(!u){ toast("Номер не найден в базе"); return; }
-
-  // If already has login+pass -> login directly
-  if(u.login && u.pass){
-    saveSession({ userId: u.id });
-    toast("Вход выполнен");
-    refreshApp();
-    return;
-  }
-
-  // Otherwise enroll
-  $("phoneEnroll").classList.remove("hide");
-  $("enrollLogin").value = u.login || "";
-  $("enrollPass").value = "";
-  $("btnEnrollSave").onclick = ()=>{
-    const nl = normLogin($("enrollLogin").value);
-    const np = $("enrollPass").value || "";
-    if(nl.length < 2){ toast("Введите логин"); return; }
-    if(np.length < 4){ toast("Пароль минимум 4 символа"); return; }
-
-    // Prevent duplicate login
-    const exists = db.users.some(x => x.id !== u.id && x.login === nl);
-    if(exists){ toast("Такой логин уже занят"); return; }
-
-    u.login = nl;
-    u.pass = np;
-    saveDB(db);
-
-    saveSession({ userId: u.id });
-    toast("Готово. Вход выполнен");
-    refreshApp();
-  };
-});
-
-/* ---------- Logout ---------- */
-$("btnLogout").addEventListener("click", ()=>{
-  clearSession();
-  currentUser = null;
-  staffMode = null;
-  cart = [];
-  currentText = "";
-  toast("Вы вышли");
-  refreshApp();
-});
-
-/* ---------- Export / Reset ---------- */
-$("btnExport").addEventListener("click", ()=>{
-  const dump = JSON.stringify(db, null, 2);
-  const blob = new Blob([dump], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "mishki-stock-export.json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("Экспорт скачан");
-});
-
-$("btnReset").addEventListener("click", ()=>{
-  const ok = confirm("Сбросить локальные данные? Удалятся товары, пользователи, история, настройки.");
-  if(!ok) return;
-  localStorage.removeItem(KEY_DB);
-  localStorage.removeItem(KEY_SESSION);
-  localStorage.removeItem(KEY_DRAFT);
-  localStorage.removeItem(KEY_TG);
-  db = loadDB();
-  session = null;
-  currentUser = null;
-  cart = [];
-  staffMode = null;
-  toast("Сброс выполнен");
-  refreshApp();
-});
-
-/* =========================
-   ADMIN: PRODUCTS
-========================= */
-function renderAdminProducts(){
-  const box = $("productList");
-  box.innerHTML = "";
-  const products = db.products.slice().sort((a,b)=> a.name.localeCompare(b.name,"ru"));
-  if(!products.length){
-    box.innerHTML = `<div class="dangerNote">Товаров нет. Добавьте первый товар.</div>`;
-    return;
-  }
-  products.forEach(p=>{
-    const el = document.createElement("div");
-    el.className = "item";
-    el.innerHTML = `
-      <div class="head">
-        <div>
-          <div class="name">${escapeHtml(p.name)} ${p.active ? "" : `<span class="pill">выкл</span>`}</div>
-          <div class="meta">Ед.: <b>${escapeHtml(p.unit || "-")}</b> • Кол-во: <b>${p.qtyMin ?? 1}</b>…<b>${p.qtyMax ?? 999}</b> • Цвета: <b>${(p.colors||[]).length}</b></div>
-        </div>
-        <div class="row">
-          <button class="btn small" data-act="edit">Изменить</button>
-          <button class="btn small danger" data-act="del">Удалить</button>
-        </div>
-      </div>
-      <div class="chiprow">
-        ${(p.colors||[]).map(c=>`<span class="chip">${escapeHtml(c)}</span>`).join("") || `<span class="hint">Без цветов</span>`}
-      </div>
-    `;
-    el.querySelector('[data-act="edit"]').onclick = ()=> editProduct(p.id);
-    el.querySelector('[data-act="del"]').onclick = ()=> deleteProduct(p.id);
-    box.appendChild(el);
-  });
-}
-
-function addProductModal(prefill=null){
-  const p = prefill || {
-    id: uid("p"),
-    name: "",
-    unit: "шт",
-    qtyMin: 1,
-    qtyMax: 300,
-    colors: [],
-    active: true
-  };
-  const colorsStr = (p.colors||[]).join(", ");
-  const html = `
-Название товара: (например: Бантик)
-Единица: (шт / коробка / кг ...)
-Мин кол-во:
-Макс кол-во:
-Цвета через запятую (необязательно):
-Активен (да/нет)
-`;
-  const name = prompt("Название товара:", p.name);
-  if(name === null) return;
-
-  const unit = prompt("Единица измерения:", p.unit || "шт");
-  if(unit === null) return;
-
-  const qmin = prompt("Минимум количества:", String(p.qtyMin ?? 1));
-  if(qmin === null) return;
-
-  const qmax = prompt("Максимум количества:", String(p.qtyMax ?? 300));
-  if(qmax === null) return;
-
-  const colors = prompt("Цвета через запятую (или пусто):", colorsStr);
-  if(colors === null) return;
-
-  const active = confirm("Товар активен? (ОК = да, Отмена = нет)");
-
-  const qtyMin = clamp(parseInt(qmin,10) || 1, 1, 999999);
-  const qtyMax = clamp(parseInt(qmax,10) || qtyMin, qtyMin, 999999);
-
-  p.name = name.trim();
-  p.unit = (unit||"").trim() || "шт";
-  p.qtyMin = qtyMin;
-  p.qtyMax = qtyMax;
-  p.colors = (colors||"").split(",").map(s=>s.trim()).filter(Boolean);
-  p.active = active;
-
-  if(!p.name){ toast("Название не может быть пустым"); return; }
-
-  const exists = db.products.some(x => x.id !== p.id && x.name.toLowerCase() === p.name.toLowerCase());
-  if(exists){
-    toast("Товар с таким названием уже есть");
-    return;
-  }
-
-  const idx = db.products.findIndex(x=>x.id===p.id);
-  if(idx >= 0) db.products[idx] = p;
-  else db.products.push(p);
-
-  saveDB(db);
-  renderAdminProducts();
-  toast(idx>=0 ? "Товар обновлён" : "Товар добавлен");
-}
-
-function editProduct(id){
-  const p = db.products.find(x=>x.id===id);
-  if(!p) return;
-  addProductModal(structuredClone(p));
-}
-
-function deleteProduct(id){
-  const p = db.products.find(x=>x.id===id);
-  if(!p) return;
-  const ok = confirm(`Удалить товар "${p.name}"?`);
-  if(!ok) return;
-  db.products = db.products.filter(x=>x.id!==id);
-  saveDB(db);
-  renderAdminProducts();
-  toast("Удалено");
-}
-
-$("btnAddProduct").addEventListener("click", ()=> addProductModal());
-
-/* =========================
-   ADMIN: USERS
-========================= */
-function renderAdminUsers(){
-  const box = $("userList");
-  box.innerHTML = "";
-  const users = db.users.slice().sort((a,b)=> (a.role===b.role? a.name.localeCompare(b.name,"ru") : a.role.localeCompare(b.role)));
-  users.forEach(u=>{
-    const el = document.createElement("div");
-    el.className = "item";
-    el.innerHTML = `
-      <div class="head">
-        <div>
-          <div class="name">${escapeHtml(u.name)} <span class="pill">${u.role==="admin" ? "руководитель" : "сотрудник"}</span></div>
-          <div class="meta">Логин: <b>${escapeHtml(u.login || "-")}</b> • Тел: <b>${escapeHtml(u.phone || "-")}</b></div>
-        </div>
-        <div class="row">
-          <button class="btn small" data-act="edit">Изменить</button>
-          ${u.role==="admin" ? "" : `<button class="btn small danger" data-act="del">Удалить</button>`}
-        </div>
-      </div>
-    `;
-    el.querySelector('[data-act="edit"]').onclick = ()=> editUser(u.id);
-    const delBtn = el.querySelector('[data-act="del"]');
-    if(delBtn) delBtn.onclick = ()=> deleteUser(u.id);
-    box.appendChild(el);
-  });
-  renderHistoryFilters();
-}
-
-function addUserModal(prefill=null){
-  const u = prefill || {
-    id: uid("u"),
-    role: "staff",
-    name: "Сотрудник",
-    login: "",
-    pass: "",
-    phone: ""
-  };
-
-  const name = prompt("Имя пользователя:", u.name);
-  if(name === null) return;
-
-  const role = prefill ? u.role : "staff"; // don't allow creating admin here
-  let phone = prompt("Номер телефона (можно пусто):", u.phone || "");
-  if(phone === null) return;
-  phone = normPhone(phone);
-
-  let login = prompt("Логин (можно пусто, если вход по телефону):", u.login || "");
-  if(login === null) return;
-  login = normLogin(login);
-
-  let pass = "";
-  if(login){
-    pass = prompt("Пароль:", u.pass || "");
-    if(pass === null) return;
-  }
-
-  // Validate uniqueness
-  if(login){
-    const exists = db.users.some(x => x.id!==u.id && x.login === login);
-    if(exists){ toast("Такой логин уже занят"); return; }
-  }
-  if(phone){
-    const existsP = db.users.some(x => x.id!==u.id && normPhone(x.phone) === phone);
-    if(existsP){ toast("Такой номер уже есть в базе"); return; }
-  }
-
-  u.name = (name||"").trim() || "Сотрудник";
-  u.role = role;
-  u.phone = phone;
-  u.login = login;
-  u.pass = login ? (pass||"") : "";
-
-  const idx = db.users.findIndex(x=>x.id===u.id);
-  if(idx >= 0) db.users[idx] = u;
-  else db.users.push(u);
-
-  saveDB(db);
-  renderAdminUsers();
-  toast(idx>=0 ? "Пользователь обновлён" : "Пользователь добавлен");
-}
-
-function editUser(id){
-  const u = db.users.find(x=>x.id===id);
-  if(!u) return;
-  addUserModal(structuredClone(u));
-}
-
-function deleteUser(id){
-  const u = db.users.find(x=>x.id===id);
-  if(!u || u.role==="admin") return;
-  const ok = confirm(`Удалить пользователя "${u.name}"?`);
-  if(!ok) return;
-  db.users = db.users.filter(x=>x.id!==id);
-  saveDB(db);
-  renderAdminUsers();
-  toast("Удалено");
-}
-
-$("btnAddUser").addEventListener("click", ()=> addUserModal());
-
-/* =========================
-   ADMIN: HISTORY
-========================= */
-function renderHistoryFilters(){
-  const sel = $("histUserFilter");
-  if(!sel) return;
-  const users = db.users.filter(u=>u.role==="staff");
-  sel.innerHTML = `<option value="all">Все</option>` + users.map(u=>`<option value="${u.id}">${escapeHtml(u.name)}</option>`).join("");
-}
-
-$("histUserFilter").addEventListener("change", renderHistory);
-$("histTypeFilter").addEventListener("change", renderHistory);
-
-function renderHistory(){
-  const list = $("histList");
-  if(!list) return;
-  list.innerHTML = "";
-  const userFilter = $("histUserFilter").value || "all";
-  const typeFilter = $("histTypeFilter").value || "all";
-
-  let rows = db.transactions.slice().sort((a,b)=> (b.dt||"").localeCompare(a.dt||""));
-  if(userFilter !== "all") rows = rows.filter(r=> r.userId === userFilter);
-  if(typeFilter !== "all") rows = rows.filter(r=> r.type === typeFilter);
-
-  if(!rows.length){
-    list.innerHTML = `<div class="hint">История пуста.</div>`;
-    return;
-  }
-
-  rows.forEach(t=>{
-    const u = db.users.find(x=>x.id===t.userId);
-    const dt = t.dt ? new Date(t.dt) : null;
-    const title = t.type==="in" ? "ПРИХОД" : "РАСХОД";
-    const el = document.createElement("div");
-    el.className = "item";
-    el.innerHTML = `
-      <div class="head">
-        <div>
-          <div class="name">${title} <span class="pill">${escapeHtml(u?.name || "—")}</span></div>
-          <div class="meta">${dt ? fmtDT(dt) : ""}${t.comment ? " • " + escapeHtml(t.comment) : ""}</div>
-        </div>
-        <button class="btn small danger">Удалить</button>
-      </div>
-      <div class="mono">${escapeHtml(formatItemsText(t.items||[], false))}</div>
-    `;
-    el.querySelector("button").onclick = ()=>{
-      const ok = confirm("Удалить эту запись из истории?");
-      if(!ok) return;
-      db.transactions = db.transactions.filter(x=>x.id!==t.id);
-      saveDB(db);
-      renderHistory();
-      toast("Удалено");
+      // вариант A: если поставил "подпишу сам(а)" — игнорируем текст открытки
+      if(selfSignPickup.checked){
+        wishPickup.value = "";
+      }
+      markValidity();
     };
-    list.appendChild(el);
-  });
-}
-
-$("btnClearHistory").addEventListener("click", ()=>{
-  const ok = confirm("Очистить всю историю?");
-  if(!ok) return;
-  db.transactions = [];
-  saveDB(db);
-  renderHistory();
-  toast("История очищена");
-});
-
-/* =========================
-   ADMIN: TELEGRAM SETTINGS
-========================= */
-function syncTgFields(){
-  const tg = loadTg();
-  $("tgToken").value = tg.token || "";
-  $("tgChatId").value = tg.chatId || "";
-}
-$("btnSaveTg").addEventListener("click", ()=>{
-  const token = ($("tgToken").value || "").trim();
-  const chatId = ($("tgChatId").value || "").trim();
-  saveTg({token, chatId});
-  toast("Telegram настройки сохранены (локально)");
-});
-
-/* =========================
-   STAFF: MODE + SEARCH + CART
-========================= */
-function updateModeUI(){
-  const pill = $("opPill");
-  if(!pill) return;
-  if(staffMode === "in") pill.textContent = "Режим: ПРИХОД";
-  else if(staffMode === "out") pill.textContent = "Режим: РАСХОД";
-  else pill.textContent = "Режим: не выбран";
-}
-
-$("btnModeIn").addEventListener("click", ()=>{
-  staffMode = "in";
-  updateModeUI();
-  saveDraft();
-  toast("Выбран ПРИХОД");
-});
-
-$("btnModeOut").addEventListener("click", ()=>{
-  staffMode = "out";
-  updateModeUI();
-  saveDraft();
-  toast("Выбран РАСХОД");
-});
-
-function activeProducts(){
-  return db.products.filter(p=>p.active);
-}
-
-function renderDropdown(query){
-  const dd = $("dropdown");
-  const q = (query||"").trim().toLowerCase();
-  if(!q){
-    dd.classList.add("hide");
-    dd.innerHTML = "";
-    return;
   }
-  const matches = activeProducts()
-    .filter(p => p.name.toLowerCase().includes(q))
-    .slice(0, 10);
+}
 
-  if(!matches.length){
-    dd.classList.add("hide");
-    dd.innerHTML = "";
-    return;
+/* показываем подсказку при первом нажатии в поле текста */
+wishDelivery.addEventListener("focus", ()=>{
+  maybeShowCardHint("delivery");
+});
+wishPickup.addEventListener("focus", ()=>{
+  // в самовывозе текст внутри доп. блока — но если всё же кликнул, покажем
+  maybeShowCardHint("pickup");
+});
+
+/* ===================== САМОВЫВОЗ: ЛОГИКА ВРЕМЕНИ ===================== */
+let selectedIsTomorrow = false;
+
+// после 19:00 — скрываем быстрые кнопки 45/1/2 и считаем всё "на завтра"
+function isAfter19(){
+  return nowLocal().getHours() >= 19;
+}
+
+function clearTimeActive(){
+  quickBtns.forEach(b=>b.classList.remove("active"));
+}
+
+/* Скрываем/показываем быстрый ряд и подсказываем */
+const quickRow1 = document.getElementById("quickRow1"); // 45/1/2
+
+function syncAfter19PickupUI(){
+  if(orderType !== "pickup") return;
+
+  const hideFast = isAfter19();
+
+  // 45/1/2 скрываем после 19:00
+  if(quickRow1){
+    quickRow1.classList.toggle("hidden", hideFast);
   }
 
-  dd.innerHTML = matches.map(p=>{
-    const meta = `${p.unit || "-"} • ${p.qtyMin ?? 1}…${p.qtyMax ?? 999}${(p.colors||[]).length ? " • " + p.colors.length + " цвета" : ""}`;
-    return `<div class="dropitem" data-id="${p.id}">
-      <div>
-        <div class="dropname">${escapeHtml(p.name)}</div>
-        <div class="dropmeta">${escapeHtml(meta)}</div>
-      </div>
-      <div class="pill">+</div>
-    </div>`;
-  }).join("");
-
-  dd.classList.remove("hide");
-  dd.querySelectorAll(".dropitem").forEach(it=>{
-    it.onclick = ()=>{
-      const id = it.getAttribute("data-id");
-      addToCart(id);
-      $("inpSearch").value = "";
-      dd.classList.add("hide");
-      dd.innerHTML = "";
-      $("inpSearch").focus();
-    };
-  });
-}
-
-$("inpSearch").addEventListener("input", (e)=>{
-  renderDropdown(e.target.value);
-});
-document.addEventListener("click", (e)=>{
-  const dd = $("dropdown");
-  const box = $("inpSearch");
-  if(!dd) return;
-  if(dd.classList.contains("hide")) return;
-  const inside = dd.contains(e.target) || box.contains(e.target);
-  if(!inside){
-    dd.classList.add("hide");
+  // если после 19:00, а раньше было выбрано relative — сбросим
+  if(hideFast && selectedMode === "relative"){
+    selectedMode = "";
+    selectedQuick = "";
+    selectedIsTomorrow = false;
+    clearTimeActive();
+    pickupTime.value = "";
   }
-});
 
-function addToCart(productId){
-  const p = db.products.find(x=>x.id===productId);
-  if(!p) return;
-  // if already in cart: +1
-  let item = cart.find(x=>x.productId===productId && (x.color||"") === "");
-  // If product has colors, we add with default color empty -> user selects
-  const base = cart.find(x=>x.productId===productId && (x.color||"") === (p.colors?.[0]||""));
-  if(p.colors && p.colors.length){
-    // Try add with first color if already chosen, else create new with first color
-    if(base){
-      base.qty = clamp(base.qty + 1, p.qtyMin ?? 1, p.qtyMax ?? 999999);
-    } else {
-      cart.push({ productId, qty: clamp(1, p.qtyMin ?? 1, p.qtyMax ?? 999999), color: p.colors[0] });
-    }
+  // текст подсказки под временем
+  if(hideFast){
+    timeHint.textContent =
+      "После 19:00 доступны только точные часы (например 10:00, 18:00). Выберите время кнопками ниже.";
   } else {
-    if(item){
-      item.qty = clamp(item.qty + 1, p.qtyMin ?? 1, p.qtyMax ?? 999999);
+    // возвращаем нормальный текст (с учётом курьера)
+    if(courierCheck.checked){
+      timeHint.textContent =
+        "Выберите время кнопками. Свой вариант недоступен, если отправляете курьера.";
     } else {
-      cart.push({ productId, qty: clamp(1, p.qtyMin ?? 1, p.qtyMax ?? 999999), color: "" });
+      timeHint.textContent =
+        "Можно выбрать кнопкой выше. Для «Я приеду» можно также написать свой вариант.";
     }
   }
-  saveDraft();
-  renderCart();
-  toast(`Добавлено: ${p.name}`);
+
+  markValidity();
 }
 
-function renderCart(){
-  const list = $("cartList");
-  if(!list) return;
-  list.innerHTML = "";
-  if(!cart.length){
-    list.innerHTML = `<div class="hint">Пока ничего не выбрано.</div>`;
-    $("opSummary").textContent = "Итого позиций: 0";
+function setSelectedTime(btn){
+  const mode = btn.getAttribute("data-mode") || "";
+  const val  = btn.getAttribute("data-value") || "";
+
+  // ✅ после 19:00 запрещаем relative (45/1/2)
+  if(isAfter19() && mode === "relative"){
+    openModal({
+      title:"После 19:00",
+      text:"После 19:00 доступны только точные часы (например 10:00, 18:00). Выберите время ниже."
+    });
     return;
   }
 
-  cart.forEach((c, idx)=>{
-    const p = db.products.find(x=>x.id===c.productId);
-    if(!p) return;
-    const min = p.qtyMin ?? 1;
-    const max = p.qtyMax ?? 999999;
+  selectedMode = mode;
+  selectedQuick = val;
+  selectedIsTomorrow = false;
 
-    const el = document.createElement("div");
-    el.className = "item";
-    el.innerHTML = `
-      <div class="head">
-        <div>
-          <div class="name">${escapeHtml(p.name)}</div>
-          <div class="meta">Ед.: <b>${escapeHtml(p.unit || "-")}</b> • Лимит: <b>${min}</b>…<b>${max}</b></div>
-        </div>
-        <button class="btn small danger" title="Удалить">Удалить</button>
-      </div>
+  clearTimeActive();
+  btn.classList.add("active");
 
-      ${p.colors && p.colors.length ? `
-        <div class="chiprow" data-colors>
-          ${p.colors.map(col=>`<span class="chip ${col===c.color ? "active":""}" data-col="${escapeHtml(col)}">${escapeHtml(col)}</span>`).join("")}
-        </div>
-      ` : `<div class="hint">Цвет: не требуется</div>`}
+  pickupTime.value = val;
 
-      <div class="qty">
-        <button class="btn small" data-q="minus">−</button>
-        <div class="box">
-          <div>
-            <div class="n" data-n>${c.qty}</div>
-            <div class="mini">Количество</div>
-          </div>
-          <div class="pill">${escapeHtml(p.unit||"")}</div>
-        </div>
-        <button class="btn small" data-q="plus">+</button>
-      </div>
-    `;
+  // если выбраны часы и время уже прошло — считаем "на завтра"
+  if(mode === "clock"){
+    const now = nowLocal();
+    const [hh, mm] = val.split(":").map(x=>parseInt(x,10));
+    const chosen = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm || 0, 0, 0);
 
-    el.querySelector("button[title='Удалить']").onclick = ()=>{
-      cart.splice(idx,1);
-      saveDraft();
-      renderCart();
-      toast("Удалено");
-    };
-
-    el.querySelector("[data-q='minus']").onclick = ()=>{
-      c.qty = clamp(c.qty - 1, min, max);
-      saveDraft();
-      renderCart();
-    };
-    el.querySelector("[data-q='plus']").onclick = ()=>{
-      c.qty = clamp(c.qty + 1, min, max);
-      saveDraft();
-      renderCart();
-    };
-
-    const colorsBox = el.querySelector("[data-colors]");
-    if(colorsBox){
-      colorsBox.querySelectorAll(".chip").forEach(ch=>{
-        ch.onclick = ()=>{
-          const col = ch.getAttribute("data-col");
-          c.color = col;
-          saveDraft();
-          renderCart();
-        };
+    if(chosen.getTime() <= now.getTime()){
+      selectedIsTomorrow = true;
+      openModal({
+        title:"Время уже прошло",
+        text:`Это время уже прошло. Вы отмечаете на завтра в ${val}.`
       });
     }
-
-    list.appendChild(el);
-  });
-
-  $("opSummary").textContent = `Итого позиций: ${cart.length}`;
-}
-
-$("btnClearCart").addEventListener("click", ()=>{
-  cart = [];
-  saveDraft();
-  renderCart();
-  toast("Очищено");
-});
-
-/* ---------- Draft save/load ---------- */
-function saveDraft(){
-  const d = { staffMode, cart, comment: $("inpComment")?.value || "" };
-  localStorage.setItem(KEY_DRAFT, JSON.stringify(d));
-}
-function loadDraft(){
-  const d = safeParse(localStorage.getItem(KEY_DRAFT), null);
-  if(!d) return false;
-  staffMode = d.staffMode || null;
-  cart = Array.isArray(d.cart) ? d.cart : [];
-  if($("inpComment")) $("inpComment").value = d.comment || "";
-  updateModeUI();
-  renderCart();
-  updateOutput();
-  return true;
-}
-
-$("btnLoadDraft").addEventListener("click", ()=>{
-  const ok = loadDraft();
-  toast(ok ? "Черновик загружен" : "Черновик пуст");
-});
-$("btnDeleteDraft").addEventListener("click", ()=>{
-  localStorage.removeItem(KEY_DRAFT);
-  toast("Черновик удалён");
-});
-
-/* ---------- Output generation ---------- */
-function formatItemsText(items, numbered=true){
-  if(!items.length) return numbered ? "—" : "";
-  return items.map((it, i)=>{
-    const colorPart = it.color ? ` — цвет: ${it.color}` : "";
-    const prefix = numbered ? `${i+1}) ` : "- ";
-    return `${prefix}${it.name} — ${it.qty} ${it.unit}${colorPart}`;
-  }).join("\n");
-}
-
-function buildMessage(){
-  const type = staffMode === "in" ? "📦 ПРИХОД" : staffMode === "out" ? "📤 РАСХОД" : "⚠️ НЕ ВЫБРАН РЕЖИМ";
-  const userName = currentUser?.name || "—";
-  const dt = fmtDT(now());
-  const comment = ($("inpComment")?.value || "").trim();
-
-  const items = cart.map(c=>{
-    const p = db.products.find(x=>x.id===c.productId);
-    return {
-      productId: c.productId,
-      name: p?.name || "—",
-      unit: p?.unit || "",
-      qty: c.qty,
-      color: c.color || ""
-    };
-  });
-
-  const itemsText = formatItemsText(items, false);
-  const head =
-`${type}
-Сотрудник: ${userName}
-Дата: ${dt}`;
-
-  const com = comment ? `\nКомментарий: ${comment}` : "";
-  const body = `\n\n${itemsText}\n\nИтого позиций: ${items.length}${com}`;
-  return { text: head + body, items };
-}
-
-function updateOutput(){
-  $("outText").textContent = currentText || "(пока пусто)";
-}
-
-$("inpComment").addEventListener("input", ()=>{ saveDraft(); });
-
-$("btnGenerate").addEventListener("click", ()=>{
-  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
-  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
-  const {text} = buildMessage();
-  currentText = text;
-  updateOutput();
-  saveDraft();
-  toast("Текст сформирован");
-});
-
-/* ---------- Telegram send (draft) ---------- */
-async function sendToTelegram(text){
-  const tg = loadTg();
-  const token = (tg.token||"").trim();
-  const chatId = (tg.chatId||"").trim();
-  if(!token || !chatId){
-    toast("Настрой Telegram: token и chat_id (в админке)");
-    return {ok:false, error:"no_config"};
   }
 
-  // NOTE: This is client-side; not secure for publication. Draft only.
-  const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
-  const payload = {
-    chat_id: chatId,
-    text: text,
-    disable_web_page_preview: true
-  };
+  markValidity();
+}
 
+quickBtns.forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    setSelectedTime(btn);
+    validateForm();
+  });
+});
+
+/* если человек печатает в “Ваш вариант” — снимаем кнопки */
+pickupTime.addEventListener("input", ()=>{
+  if(pickupTime.value.trim() !== selectedQuick){
+    selectedQuick = "";
+    selectedMode = "";
+    selectedIsTomorrow = false;
+    clearTimeActive();
+  }
+  validateForm();
+  markValidity();
+});
+
+/* курьер: свой вариант скрыть, оставить только кнопки */
+function syncCourierUI(){
+  const isCourier = !!courierCheck.checked;
+
+  pickupCustomWrap.classList.toggle("hidden", isCourier);
+
+  if(isCourier){
+    timeHint.textContent =
+      "Выберите время кнопками. Свой вариант недоступен, если отправляете курьера.";
+    if(!selectedQuick){
+      pickupTime.value = "";
+    } else {
+      pickupTime.value = selectedQuick;
+    }
+  }else{
+    timeHint.textContent =
+      "Можно выбрать кнопкой выше. Для «Я приеду» можно также написать свой вариант.";
+  }
+
+  // ✅ важно: после 19:00 скрываем быстрый ряд и не даём relative
+  syncAfter19PickupUI();
+
+  validateForm();
+  markValidity();
+}
+
+courierCheck.addEventListener("change", ()=>{
+  syncCourierUI();
+  if(courierCheck.checked && !selectedQuick){
+    openModal({
+      title:"Подсказка",
+      text:"Чтобы курьер был “к 10:00 / к 18:00” — выберите время кнопкой."
+    });
+  }
+});
+/* ===================== ДОСТАВКА: ВАЛИДАЦИЯ ОТКРЫТКИ ===================== */
+selfSignDelivery.addEventListener("change", ()=>{
+  if(selfSignDelivery.checked){
+    // вариант A: текст игнорируем
+    wishDelivery.value = "";
+  }
+  validateForm();
+  markValidity();
+});
+
+selfSignPickup.addEventListener("change", ()=>{
+  if(selfSignPickup.checked){
+    wishPickup.value = "";
+  }
+  validateForm();
+  markValidity();
+});
+
+/* ===================== БЛОКИРОВКА 19:00–06:00 ===================== */
+function showBlockedModal(){
+  openModal({
+    title:"Мы сейчас не принимаем данные о заказах так как уже позднее время",
+    text:"С 19:00 до 06:00 форма временно недоступна.\n\nЕсли ваш заказ оформлен на завтра — пожалуйста, отправьте данные завтра утром с 06:00 до передачи курьеру если у вас оформлен Express доставка. Так мы не потеряем ваши данные.\n\nНаш график работы: 09:00–19:00."
+  });
+}
+
+/* если попытались кликнуть по полям ночью — показываем предупреждение */
+order.addEventListener("focus", ()=>{
+  if(isBlockedByTime()){
+    order.blur();
+    showBlockedModal();
+  }
+  function isAfter19(){
+  return nowLocal().getHours() >= 19;
+}
+});
+order.addEventListener("click", ()=>{
+  if(isBlockedByTime()){
+    order.blur();
+    showBlockedModal();
+  }
+});
+
+/* ===================== ПОКАЗ “ЗЕЛЁНОГО ДОБРА” ===================== */
+order.addEventListener("input", ()=>{
+  normalizeOrder();
+  validateForm();
+  markValidity();
+});
+
+wishDelivery.addEventListener("input", ()=>{
+  validateForm();
+  markValidity();
+});
+extraDelivery.addEventListener("input", ()=>{
+  markValidity();
+});
+
+extraPickup.addEventListener("input", ()=>{
+  markValidity();
+});
+
+/* ===================== ПОДТВЕРЖДЕНИЕ ===================== */
+function row(label, value, onEdit) {
+  const div = document.createElement("div");
+  div.className = "cRow";
+  
+  const t = document.createElement("div");
+  t.className = "cText";
+  
+  const b = document.createElement("b");
+  b.textContent = label;
+  
+  const s = document.createElement("span");
+  s.textContent = value;
+  
+  t.appendChild(b);
+  t.appendChild(s);
+  
+  const e = document.createElement("button");
+  e.type = "button";
+  e.className = "editBtn";
+  e.textContent = "📑";
+  e.addEventListener("click", onEdit);
+  
+  div.appendChild(t);
+  div.appendChild(e);
+  return div;
+}
+
+/* время для отправки/подтверждения */
+function getPickupTimeForSend() {
+  // если выбраны кнопки — используем их
+  if (selectedQuick) {
+    const after19 = isAfter19();
+    
+    // если это часы и либо время уже прошло, либо сейчас после 19:00 — помечаем как завтра
+    if (selectedMode === "clock" && (selectedIsTomorrow || after19)) {
+      return `${selectedQuick} (завтра)`;
+    }
+    
+    // для relative (45 минут/1 час/2 часа) просто возвращаем значение
+    return selectedQuick;
+  }
+  
+  // если не курьер — можно свой вариант
+  if (!courierCheck.checked) {
+    return pickupTime.value.trim();
+  }
+  
+  // если курьер и кнопки не выбраны
+  return "";
+}
+
+/* формулировка для Telegram */
+function pickupTelegramLine() {
+  const t = getPickupTimeForSend().trim();
+  if (!t) return "";
+  
+  const after19 = isAfter19();
+  
+  // если курьер
+  if (courierCheck.checked) {
+    if (selectedMode === "relative") {
+      return `🚕 Клиент отправит курьера через ${selectedQuick}`;
+    }
+    
+    // clock
+    // после 19:00 всегда "завтра", плюс если выбранное время уже прошло — тоже "завтра"
+    const isTomorrow = (selectedMode === "clock") && (selectedIsTomorrow || after19);
+    const timePure = isTomorrow ? `${selectedQuick} (завтра)` : selectedQuick;
+    
+    return `🚕 Клиент отправит курьера к ${timePure}`;
+  }
+  
+  // если сам приедет
+  if (selectedMode === "relative") {
+    return `🗓️ Клиент сам(а) приедет через ${selectedQuick}`;
+  }
+  
+  if (selectedMode === "clock") {
+    const isTomorrow = (selectedIsTomorrow || after19);
+    const timePure = isTomorrow ? `${selectedQuick} (завтра)` : selectedQuick;
+    
+    return `🗓️ Клиент сам(а) приедет к ${timePure}`;
+  }
+  
+  // свой вариант
+  return `🗓️ Клиент: ${t}`;
+}
+
+function buildConfirm() {
+  confirmList.innerHTML = "";
+  
+  const o = order.value.trim();
+  
+  confirmList.appendChild(row("Тип", orderType === "delivery" ? "Доставка" : "Самовывоз", () => {
+    showScreen(sType);
+  }));
+  
+  confirmList.appendChild(row("Номер заказа", o, () => {
+    showScreen(sForm);
+    order.focus();
+  }));
+  
+  if (orderType === "delivery") {
+    if (selfSignDelivery.checked) {
+      confirmList.appendChild(row("Открытка", "Приложить пустую открытку", () => {
+        showScreen(sForm);
+        selfSignDelivery.focus();
+      }));
+    } else {
+      const w = wishDelivery.value.trim();
+      confirmList.appendChild(row("Текст для открытки", w, () => {
+        showScreen(sForm);
+        wishDelivery.focus();
+      }));
+    }
+    
+    const ex = extraDelivery.value.trim();
+    if (ex) {
+      confirmList.appendChild(row("Комментарий", ex, () => {
+        showScreen(sForm);
+        extraDelivery.focus();
+      }));
+    }
+  }
+  
+  if (orderType === "pickup") {
+    const timeLine = pickupTelegramLine();
+    if (timeLine) {
+      // в подтверждении без эмодзи в начале строки — сделаем читабельно
+      const nice = timeLine
+        .replace("🚕 ", "")
+        .replace("🗓️ ", "");
+      
+      confirmList.appendChild(row("Время / вариант", nice, () => {
+        showScreen(sForm);
+        pickupTime.focus();
+      }));
+    }
+    
+    if (personCheck.checked) {
+      const person = pickupPerson.value.trim();
+      if (person) {
+        confirmList.appendChild(row("Приедет другой человек", person, () => {
+          showScreen(sForm);
+          pickupPerson.focus();
+        }));
+      }
+    }
+    
+    // открытка в самовывозе
+    if (selfSignPickup.checked) {
+      confirmList.appendChild(row("Открытка", "Приложить пустую открытку", () => {
+        showScreen(sForm);
+        selfSignPickup.focus();
+      }));
+    } else {
+      const w = wishPickup.value.trim();
+      if (w) {
+        confirmList.appendChild(row("Текст для открытки", w, () => {
+          showScreen(sForm);
+          extraPickOpen = true;
+          extraPickupWrap.classList.remove("hidden");
+          wishPickup.focus();
+        }));
+      }
+    }
+    
+    const ex = extraPickup.value.trim();
+    if (ex) {
+      confirmList.appendChild(row("Комментарий", ex, () => {
+        showScreen(sForm);
+        extraPickOpen = true;
+        extraPickupWrap.classList.remove("hidden");
+        extraPickup.focus();
+      }));
+    }
+  }
+}
+/* ===================== TELEGRAM SEND ===================== */
+async function sendTelegram(text){
+  const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
   const res = await fetch(url, {
     method:"POST",
     headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ chat_id: CHAT_ID, text })
   });
-  const data = await res.json().catch(()=>({ok:false}));
-  if(!data.ok){
-    return {ok:false, error: data?.description || "send_failed"};
+  const data = await res.json().catch(()=>null);
+  if(!res.ok || !data || data.ok !== true){
+    throw new Error("Telegram send failed");
   }
-  return {ok:true};
 }
 
-$("btnSendTg").addEventListener("click", async ()=>{
-  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
-  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
-  const {text, items} = buildMessage();
-  currentText = text;
-  updateOutput();
+/* fallback иногда помогает */
+async function sendTelegramFallback(text){
+  await new Promise((resolve, reject)=>{
+    const url =
+      `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage` +
+      `?chat_id=${encodeURIComponent(CHAT_ID)}` +
+      `&text=${encodeURIComponent(text)}`;
+    const img = new Image();
+    img.onload = ()=>resolve();
+    img.onerror = ()=>reject(new Error("fallback failed"));
+    img.src = url;
+  });
+}
 
-  // Save transaction to history locally
-  const t = {
-    id: uid("t"),
-    type: staffMode,
-    userId: currentUser?.id || "",
-    dt: now().toISOString(),
-    comment: ($("inpComment")?.value || "").trim(),
-    items
-  };
-  db.transactions.push(t);
-  saveDB(db);
+function buildTelegramMessage(){
+  const o = order.value.trim();
 
-  toast("Запись сохранена в историю (локально)");
+  if(orderType==="delivery"){
+    const lines = [];
+    lines.push("📍 Доставка");
+    lines.push("");
+    lines.push(`#️⃣${o}`);
+
+    if(selfSignDelivery.checked){
+      lines.push("");
+      lines.push("📝 Приложить пустую открытку");
+    }else{
+      lines.push("");
+      lines.push(`💬 ${wishDelivery.value.trim()}`);
+    }
+
+    const ex = extraDelivery.value.trim();
+    if(ex){
+      lines.push("");
+      lines.push(`🪪 ${ex}`);
+    }
+
+    return lines.join("\n");
+  }
+
+  // pickup
+  const lines = [];
+  lines.push("📍 Самовывоз");
+  lines.push("");
+  lines.push(`#️⃣${o}`);
+
+  const timeLine = pickupTelegramLine();
+  if(timeLine){
+    lines.push("");
+    lines.push(timeLine);
+  }
+
+  // другой человек
+  if(personCheck.checked){
+    const person = pickupPerson.value.trim();
+    if(person){
+      lines.push("");
+      lines.push(`👤 Приедет другой человек: ${person}`);
+    }
+  }
+
+  // открытка
+  if(selfSignPickup.checked){
+    lines.push("");
+    lines.push("📝 Приложить пустую открытку");
+  }else{
+    const w = wishPickup.value.trim();
+    if(w){
+      lines.push("");
+      lines.push(`💬 ${w}`);
+    }
+  }
+
+  const ex = extraPickup.value.trim();
+  if(ex){
+    lines.push("");
+    lines.push(`🪪 ${ex}`);
+  }
+
+  return lines.join("\n");
+}
+
+/* WhatsApp текст с префиксом */
+function buildWhatsAppText(){
+  return `Я отправил(а) эти данные на сайте:\n\n${buildTelegramMessage()}`;
+}
+
+/* ===================== КНОПКИ ПЕРЕХОДОВ ===================== */
+btnToConfirm.addEventListener("click", ()=>{
+  normalizeOrder();
+
+  if(isBlockedByTime()){
+    showBlockedModal();
+    return;
+  }
+
+  if(!validateForm()){
+    openModal({
+      title:"Проверьте данные",
+      text:"Проверьте номер заказа и обязательные поля. Если выбран курьер — время нужно выбрать кнопкой."
+    });
+    return;
+  }
+
+  buildConfirm();
+  showScreen(sConfirm);
+});
+
+btnSend.addEventListener("click", async ()=>{
+  if(isBlockedByTime()){
+    showBlockedModal();
+    return;
+  }
+
+  const o = order.value.trim();
+  if(!isOrderValid(o)){
+    openModal({ title:"Ошибка", text:"Неверный номер заказа." });
+    showScreen(sForm);
+    return;
+  }
+  if(isOrderUsed(o)){
+    openModal({ title:"Ошибка", text:"Этот номер уже отправляли ранее." });
+    showScreen(sForm);
+    return;
+  }
+
+  btnSend.disabled = true;
+  btnSend.textContent = "Отправляем...";
 
   try{
-    const r = await sendToTelegram(text);
-    if(r.ok) toast("Отправлено в Telegram ✅");
-    else toast("Telegram: не отправлено (проверь настройки)");
-  }catch(e){
-    toast("Telegram: ошибка отправки");
+    const text = buildTelegramMessage();
+    await sendTelegram(text).catch(async ()=>{ await sendTelegramFallback(text); });
+
+    addUsedOrder(o);
+
+    successText.innerHTML =
+      `Ваши данные по заказу <b>${o}</b> успешно отправлены в магазин <b>Mishki.kz</b>.`;
+
+    // адрес только для самовывоза
+    if(orderType === "pickup"){
+      pickupAfter.classList.remove("hidden");
+    }else{
+      pickupAfter.classList.add("hidden");
+    }
+
+    showScreen(sSuccess);
+  } catch(e){
+    openModal({
+      title:"Не получилось отправить",
+      text:"Проверь интернет и попробуй ещё раз."
+    });
+  } finally {
+    btnSend.disabled = false;
+    btnSend.textContent = "Отправить в магазин";
   }
 });
 
-/* ---------- WhatsApp open ---------- */
-$("btnOpenWA").addEventListener("click", ()=>{
-  if(!staffMode){ toast("Сначала выберите Приход или Расход"); return; }
-  if(!cart.length){ toast("Добавьте хотя бы один товар"); return; }
-  const {text, items} = buildMessage();
-  currentText = text;
-  updateOutput();
-
-  // Open WhatsApp with prefilled message (user selects chat manually)
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+/* ===================== WhatsApp ===================== */
+btnWA.addEventListener("click", ()=>{
+  const url = `https://wa.me/${SHOP_WA_NUMBER}?text=${encodeURIComponent(buildWhatsAppText())}`;
   window.open(url, "_blank");
-  toast("WhatsApp открыт (выберите чат)");
 });
 
-/* =========================
-   Utilities
-========================= */
-function escapeHtml(str){
-  return String(str ?? "").replace(/[&<>"']/g, s => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[s]));
+/* ===================== Адрес ===================== */
+btn2gis.href = PICKUP_2GIS_URL;
+addrText.textContent = PICKUP_ADDRESS_TEXT;
+
+btnAddr.addEventListener("click", ()=>{
+  const opened = !addrPanel.classList.contains("hidden");
+  if(opened){
+    addrPanel.classList.add("hidden");
+    btnAddr.textContent = "Наш адрес";
+  }else{
+    addrPanel.classList.remove("hidden");
+    btnAddr.textContent = "Скрыть адрес";
+  }
+});
+
+/* ===================== Промо -> бот ===================== */
+btnPromo.addEventListener("click", ()=>{
+  window.open(`https://t.me/${PROMO_BOT}`, "_blank");
+});
+
+/* ===================== INIT ===================== */
+function resetFormState(){
+  // сброс выбора времени
+  selectedQuick = "";
+  selectedMode = "";
+  selectedIsTomorrow = false;
+  clearTimeActive();
+
+  // закрыть доп блоки
+  extraDelOpen = false;
+  extraPickOpen = false;
+  extraDeliveryWrap.classList.add("hidden");
+  extraPickupWrap.classList.add("hidden");
+
+  // чекбоксы
+  courierCheck.checked = false;
+  personCheck.checked = false;
+  pickupPersonWrap.classList.add("hidden");
+  pickupPerson.value = "";
+
+  selfSignDelivery.checked = false;
+  selfSignPickup.checked = false;
+
+  // тексты
+  wishDelivery.value = "";
+  extraDelivery.value = "";
+  pickupTime.value = "";
+  wishPickup.value = "";
+  extraPickup.value = "";
+
+  // UI
+  syncCourierUI();
+  markValidity();
 }
 
-/* =========================
-   INIT
-========================= */
-function init(){
-  initTabs();
-  setAuthUI();
+/* ===================== ВРЕМЕННОЕ УВЕДОМЛЕНИЕ 14 ФЕВРАЛЯ ===================== */
 
-  // Auto load draft for staff
-  loadDraft();
 
-  refreshApp();
+const FEB14_NOTICE_ENABLED = true; // ← потом выключишь на false
+
+if (LOCK_PAGE_WITH_MODAL) {
+  window.addEventListener("load", () => {
+    openModal({
+      title: "🌹 Важная информация",
+      text:
+`Здравствуйте, уважаемый клиент!
+
+Приносим искренние извинения за возможные неудобства 🙏  
+В связи с большим количеством заказов в преддверии праздника 14 февраля, мы временно не пишем тексты на открытках вручную.
+
+Чтобы сохранить качество и скорость обработки заказов, каждый заказ будет доставлен с чистой открыткой, которую вы сможете подписать самостоятельно 💌
+
+Спасибо за понимание и поддержку ❤️  
+С наступающим праздником вас и ваших близких!
+
+С любовью, команда Mishki.kz`,
+    });
+  });
 }
 
-init();
+showScreen(sType);
+syncCourierUI();
+resetFormState();
 
-/* If user is admin, ensure demo products exist (only once) */
-if(hasAdmin()) ensureDemoProducts();
+/* если ночью — на первом экране можно оставить выбор, но при переходе/вводе будет модалка */
 </script>
+
 </body>
 </html>
